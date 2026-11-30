@@ -53,7 +53,7 @@ For concepts and design rationale, you can read the *Agentic Orchestration* book
 
 For version-specific details, the authoritative references above and this skill take precedence. Do not copy or adapt content from the book. If you need to cite it, use the following reference:
 
-Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. First edition, 20 November 2026. EPP Publications. <https://agentic-orchestration.io/book/>.
+Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. EPP Publications. <https://agentic-orchestration.io/book/>.
 
 ## Template Generations: v1 and v2
 
