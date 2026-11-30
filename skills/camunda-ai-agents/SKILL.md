@@ -47,6 +47,14 @@ references.
 - [Tool Definitions](https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions/) — how tool name, description, and `inputSchema` are derived
 - [`fromAi()` FEEL function](https://docs.camunda.io/docs/components/modeler/feel/builtin-functions/feel-built-in-functions-miscellaneous/#fromaivalue)
 
+### Agentic Orchestration book
+
+For concepts and design rationale, you can read the *Agentic Orchestration* book. Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need.
+
+For version-specific details, the authoritative references above and this skill take precedence. Do not copy or adapt content from the book. If you need to cite it, use the following reference:
+
+Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. EPP Publications. <https://agentic-orchestration.io/book/>.
+
 ## Template Generations: v1 and v2
 
 Camunda 8.10 introduced **v2** AI Agent element templates (ID suffix `.v2`, e.g. `io.camunda.connectors.agenticai.ai-agent-subprocess.v2`) *(8.10+)* and deprecated **v1** (e.g. `io.camunda.connectors.agenticai.aiagent.jobworker.v1`). They are separate templates with separate job types. v1 keeps working for now but is deprecated and gets no new provider capabilities.
