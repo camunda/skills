@@ -49,10 +49,7 @@ references.
 
 ### Agentic Orchestration book
 
-For concepts and design rationale, you can read the *Agentic Orchestration* book. Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need:
-
-- **Agentic BPMN**: splitting outer orchestration (the end-to-end journey) from inner orchestration (an agent's tool access).
-- **Trust by Design**: calibrating an agent's authority to risk, including human review.
+For concepts and design rationale, you can read the *Agentic Orchestration* book. Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need.
 
 For version-specific details, the authoritative references above and this skill take precedence. Do not copy or adapt content from the book. If you need to cite it, use the following reference:
 
