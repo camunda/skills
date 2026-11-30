@@ -49,12 +49,14 @@ references.
 
 ### Agentic Orchestration book
 
-For concepts and design rationale, not configuration, read *Agentic Orchestration* (Bernd Ruecker and Amy Johnston, © Camunda Services GmbH, CC BY-ND 4.0). Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need.
+For concepts and design rationale, you can read the *Agentic Orchestration* book. Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need:
 
 - **Agentic BPMN**: splitting outer orchestration (the end-to-end journey) from inner orchestration (an agent's tool access).
 - **Trust by Design**: calibrating an agent's authority to risk, including human review.
 
-The docs above and this skill win on version-specific details. Cite the book; don't copy or adapt its content. Citation: Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. First edition, 20 November 2026. EPP Publications. <https://agentic-orchestration.io/book/>
+For version-specific details, the authoritative references above and this skill take precedence. Do not copy or adapt content from the book. If you need to cite it, use the following reference:
+
+Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. First edition, 20 November 2026. EPP Publications. <https://agentic-orchestration.io/book/>.
 
 ## Template Generations: v1 and v2
 
