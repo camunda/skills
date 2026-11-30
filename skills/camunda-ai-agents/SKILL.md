@@ -47,14 +47,14 @@ references.
 - [Tool Definitions](https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions/) — how tool name, description, and `inputSchema` are derived
 - [`fromAi()` FEEL function](https://docs.camunda.io/docs/components/modeler/feel/builtin-functions/feel-built-in-functions-miscellaneous/#fromaivalue)
 
-## Further Reading: Agentic Orchestration Book
+### Agentic Orchestration book
 
-For concepts, design rationale, and governance — not configuration — read the book *Agentic Orchestration* (Bernd Ruecker and Amy Johnston, © Camunda Services GmbH, CC BY-ND 4.0). Fetch the index at <https://agentic-orchestration.io/llms.txt> and load only the chapter you need (each links to its own `.md`); do not load `book.md` or `llms-full.txt`, which are large. Read the book when:
+For concepts and design rationale, not configuration, read *Agentic Orchestration* (Bernd Ruecker and Amy Johnston, © Camunda Services GmbH, CC BY-ND 4.0). Fetch <https://agentic-orchestration.io/llms.txt> and load only the chapter you need.
 
-- **Agentic BPMN** — deciding how to split outer orchestration (the end-to-end journey) from inner orchestration (an agent's tool access).
-- **Trust by Design** — calibrating an agent's authority to risk, human review, and progressive commitment.
+- **Agentic BPMN**: splitting outer orchestration (the end-to-end journey) from inner orchestration (an agent's tool access).
+- **Trust by Design**: calibrating an agent's authority to risk, including human review.
 
-The book is version-independent. For version-specific configuration (template IDs, fields, limits), the docs above and this skill take precedence on any conflict. Read and cite it when answering; do not copy or adapt its content into BPMN, files, or other skills. Cite as: Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. First edition, 20 November 2026. EPP Publications. <https://agentic-orchestration.io/book/>
+The docs above and this skill win on version-specific details. Cite the book; don't copy or adapt its content. Citation: Ruecker, Bernd, and Amy Johnston. *Agentic Orchestration*. First edition, 20 November 2026. EPP Publications. <https://agentic-orchestration.io/book/>
 
 ## Template Generations: v1 and v2
 
