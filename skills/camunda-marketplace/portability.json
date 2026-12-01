@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/camunda/skills/main/compatibility/portability.schema.json",
+  "skillDirectory": "skills/camunda-marketplace",
+  "skillName": "camunda-marketplace",
+  "status": "portable",
+  "agentSkillsSpec": {
+    "specUrl": "https://agentskills.io/specification",
+    "specRevisionOrAuditDate": "2026-09-11"
+  },
+  "harnesses": {
+    "claude": {
+      "status": "native",
+      "differences": [
+        "Loads the standard SKILL.md package and edits listing.md as plain text."
+      ]
+    },
+    "copilot": {
+      "status": "native",
+      "differences": [
+        "Loads the standard SKILL.md package and edits listing.md as plain text."
+      ]
+    },
+    "generic": {
+      "status": "native",
+      "differences": [
+        "Text drafting and review only; the host supplies file read/write and optional web or gh access for intake."
+      ]
+    }
+  },
+  "limitations": [
+    "Intake from a GitHub repo or README needs web fetch or gh access; without it the user pastes the source text."
+  ],
+  "differences": [
+    "The skill produces a listing.md file and submission guidance; no host-specific tooling is required."
+  ]
+}
