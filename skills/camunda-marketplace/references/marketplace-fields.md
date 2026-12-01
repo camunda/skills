@@ -128,7 +128,7 @@ numbers from prose; that is a judgment call.
 |---|---|
 | Where it appears | The page's meta description; search results |
 | Example: Connector | `Integrate Microsoft Dataverse into Camunda business processes and create, edit, and delete Dataverse entries on the fly.` |
-| Guidelines | 250 to 280 characters as guidance, not a hard limit; the schema enforces no length. Must not duplicate the body intro. Complete sentences. Plain text: no line breaks, bullets, or bold. |
+| Guidelines | One or two sentences, about 160 characters; search engines show this text. Guidance from the new-listing issue template, not a hard limit; the schema enforces no length. Must not duplicate the body intro. Complete sentences. Plain text: no line breaks, bullets, or bold. |
 
 ### Action targets
 
@@ -198,7 +198,12 @@ these names.
 | Contributor | creatorType | creatorName | links.docs |
 |---|---|---|---|
 | Camunda Engineering | `camunda` | `Camunda` | docs.camunda.io |
-| Camunda employee (independent) | `camunda` | `Camunda / [First Last]` | GitHub README |
+| Camunda employee (independent) | `community` | `Camunda / [First Last]` | GitHub README |
+
+Note: `scripts/submit-listing.mjs` in camunda/marketplace maps the issue template's "Camunda
+Employee" answer to `camunda`, but nearly all existing independent-employee listings use
+`community`. Follow the corpus convention (`community`) until the discrepancy is resolved; flag
+a `camunda` value on an independent-employee listing for the reviewer instead of changing it.
 | Partner | `partner` | Partner company name | GitHub README or partner docs |
 | Community member | `community` | Individual's name | GitHub README |
 
