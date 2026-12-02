@@ -95,7 +95,7 @@ Check every field against this list. Fix mechanical findings. Record judgment ca
 - **Docs link (`links.docs`):** https, and matching the contributor: Camunda Engineering links to docs.camunda.io; community members and independent employees link to a GitHub README; partners link to GitHub or their own docs.
 - **Acronyms:** leave them as written (SaaS, API, BPMN, DMN, FEEL, JSON, REST, LLM, MCP). No spell-out on first use.
 - **US English:** American spelling (`optimize`, `behavior`, `license`), Oxford comma, "for example" instead of "e.g.", one through nine spelled out. Spelling fixes are mechanical and keep the word (`optimise` becomes `optimize`, not a different word). Names, quoted UI text, URLs and code stay as written. See `terms.md`, US English.
-- **Terms:** every rule in `terms.md`. Casing and spelling fixes are mechanical; word swaps are judgment calls.
+- **Terms:** every rule in `terms.md`. Casing and spelling fixes are mechanical; word swaps are judgment calls. Apply them to prose only. Keep schema literals unchanged, such as `availability: open-source`.
 - **Actor check:** every imperative feature title passes `editing-protocol.md` rule 2. If the actor is the product, rewrite the title (judgment call).
 
 **Severity.** Mechanical findings are fixed. Judgment calls are recorded with the decision. Questions block that field until the user answers. A heuristic never rewrites good copy without asking: a wrong rewrite of a good listing is worse than a missed issue.
@@ -108,8 +108,8 @@ The deliverable is a complete `listing.md`, plus image and submission guidance. 
 2. **Changes:** one line per change, labeled `fix` (mechanical) or `judgment call`, with the reason. For a new listing, omit this section.
 3. **Images:** state which files the listing directory needs: `icon.<ext>` (required) and `gallery-1.<ext>`, `gallery-2.<ext>`, ... (optional). `<ext>` is `png`, `jpg`, `jpeg`, `gif`, `svg`, or `webp`. Keep the real format of each image: never rename the file to another extension. The skill does not create images. If the user submitted image URLs (the issue-template path asks for hosted, downloadable URLs), list them for the user to download into the directory.
 4. **Submission:** give the user one of two paths:
-   - **Issue template (recommended for external contributors):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml` and paste the field values. A pull request is created automatically from the submission.
-   - **Direct pull request:** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. Do not run a local build; CI validates the schema, and every pull request gets a preview deployment with a comment on the PR. Tell the user to check the preview.
+   - **Issue template (new listings only):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml` and paste the field values. A pull request is created automatically from the submission. The script always creates a new directory with a new slug, so for a revision it creates a duplicate. It also removes Markdown heading markers and link destinations. For the body, write feature titles as bold labels with paragraph breaks, and do not rely on links.
+   - **Direct pull request (revisions, and listings whose headings or links must stay):** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. For a revision, edit the original directory and keep its slug and id. Do not run a local build; CI validates the schema, and every pull request gets a preview deployment with a comment on the PR. Tell the user to check the preview.
    - **Submit for the user:** offer stage 9 in one line. Do not start it unless the user asks.
 5. **Flags:** items for someone else to decide (positioning concerns, contributor disagreement, missing or unreachable documentation, tags or images). See `editing-protocol.md` rule 5.
 6. **Open questions**, if any.
@@ -139,7 +139,7 @@ Optional. Submitting is outward-facing: it creates a fork, a branch, and a publi
 
 **Steps, after approval:**
 
-1. Fork `camunda/marketplace` if the user has no fork. Create a branch `add-listing-<slug>` from the latest `origin/main`.
+1. Fork `camunda/marketplace` if the user has no fork. For a revision, keep the existing directory, slug, and id. Create a branch `add-listing-<slug>` from the latest `origin/main`.
 2. Add `listing.md` and the image files to `src/content/listings/<type>s/<slug>/`. Change no other file.
 3. Commit with the message `feat(listing): add <slug>`, push, and open a pull request against `main` with the title `Add listing: <slug>`. Write the description in plain words: what the listing is and who the creator is.
 4. Report the pull request URL. Tell the user that CI validates the listing and posts a preview link on the pull request.

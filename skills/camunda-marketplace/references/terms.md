@@ -7,7 +7,7 @@ status: current
 
 Read this file every time, before drafting or checking any field. It lists only the Camunda terminology and writing-style rules that come up in Marketplace listings. Sources: Camunda terminology guidelines (T), product naming (N), technical writing glossary (G), AI glossary (A), punctuation guidelines (P), writing style guidelines (W), and the Marketplace listing guidelines (M). (D) means current usage on docs.camunda.io, version 8.10.
 
-**How to apply.** Casing and spelling fixes are mechanical: make them. Swapping one word for another changes meaning, so treat it as a judgment call and record the decision. Never change text inside URLs, commands, code, CLI flags or MIME types.
+**How to apply.** Casing and spelling fixes are mechanical: make them. Swapping one word for another changes meaning, so treat it as a judgment call and record the decision. Never change text inside URLs, commands, code, CLI flags or MIME types. These rules apply to prose only. Never change schema values in the frontmatter, such as `availability: open-source`, `runtimes: self-hosted`, or `type`: the schema rejects other spellings and CI fails.
 
 ## Contents
 
@@ -124,7 +124,7 @@ All listing copy is US English, following AP style. Source: W.
 
 | Write | Not | Notes |
 |---|---|---|
-| open source | open-source | No hyphen, even before a noun. Source: T rule 6 |
+| open source | open-source | No hyphen, even before a noun. Source: T rule 6. Not for the frontmatter value `availability: open-source`, which keeps its hyphen. |
 | email | e-mail | Source: T rule 7 |
 | GitHub, LinkedIn, Salesforce | Github, Linkedin, SalesForce | Match the brand's own casing. Source: T rule 8 |
 | log in (verb), login (noun) | login (verb) | Source: G |
