@@ -20,6 +20,7 @@ These skills use the [Agent Skills](https://agentskills.io) open standard. The p
 | **camunda-connectors** | Browse and configure pre-built connectors through element templates |
 | **camunda-development** | Choose between connectors, custom connector templates, and job workers before implementing an integration |
 | **camunda-job-workers** | Implement job workers in Java, Camunda Spring Boot, or TypeScript |
+| **camunda-marketplace** | Draft, revise, or review a Camunda Marketplace listing and prepare it for submission to camunda/marketplace |
 | **camunda-connectors-development** | Build custom Camunda 8 connectors with a JSON template or the Connectors SDK |
 | **camunda-process-mgmt** | Deploy resources, inspect instances, resolve incidents, and complete tasks through c8ctl |
 | **camunda-process-test** | Author and run Camunda Process Test suites with full BPMN coverage |
@@ -65,6 +66,7 @@ This matrix is intentionally keyed to [`compatibility/skills-index.json`](compat
 | `camunda-feel` | `portable-with-adapter` | [`portability.json`](skills/camunda-feel/portability.json) | Hosts provide the FEEL engine, variables, and file adapters. The default c8ctl evaluation path requires a Camunda 8.9+ cluster; local and cluster engines can differ. |
 | `camunda-forms` | `portable-with-adapter` | [`portability.json`](skills/camunda-forms/portability.json) | Hosts provide JSON editing/validation and optional c8ctl checks. Live form linking needs a Camunda 8.8+ BPMN project. |
 | `camunda-job-workers` | `portable-with-adapter` | [`portability.json`](skills/camunda-job-workers/portability.json) | Hosts map source editing, SDK/build commands, and worker execution. Java/Spring targets need a reachable Camunda 8.8+ cluster; the orchestration TypeScript path requires 8.9+. |
+| `camunda-marketplace` | `portable` | [`portability.json`](skills/camunda-marketplace/portability.json) | Text drafting and review only. Intake from a GitHub repo or README needs web fetch or gh access; otherwise the user pastes the source text. |
 | `camunda-process-mgmt` | `portable-with-adapter` | [`portability.json`](skills/camunda-process-mgmt/portability.json) | Hosts map c8ctl deployment and mutations to terminal and credentials. Live operations require an authorized Camunda 8.8+ cluster and explicit profile handling. |
 | `camunda-process-test` | `portable-with-adapter` | [`portability.json`](skills/camunda-process-test/portability.json) | Hosts map Java, Maven, Docker, source editing, and reports. Tests require CPT 8.8+, Java 21+, Maven, and Docker; `.test.json` instructions require 8.9+. |
 
