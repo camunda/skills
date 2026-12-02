@@ -1,6 +1,5 @@
 ---
 title: Marketplace listing editing protocol
-status: draft
 ---
 
 # Editing protocol

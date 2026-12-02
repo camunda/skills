@@ -1,6 +1,5 @@
 ---
 title: Camunda Marketplace listing fields (listing.md reference)
-status: draft
 ---
 
 # Camunda Marketplace listing fields
@@ -61,8 +60,9 @@ Only `id`, `name` and `description` are required. Omit every other field when em
 
 #### id
 
-Original AppDirect product id, kept for stable URLs and redirects. Reuse it for listings migrated
-from AppDirect. For new listings, use the next free id.
+Original AppDirect product id, kept for stable URLs and redirects. Keep it for listings migrated
+from AppDirect. For a new listing, leave the value for the submission process to generate: the
+issue-template script assigns a free id. In a direct pull request, use any unused number.
 
 #### legacySlug
 
@@ -83,8 +83,9 @@ Used for redirect pages.
 
 #### creatorType
 
-One of `camunda`, `partner`, `community`. The new-listing issue template asks "I am a: Community
-Member / Camunda Partner / Camunda Employee"; a Camunda Employee maps to `camunda`.
+One of `camunda`, `partner`, `community`. Use `camunda` only for Camunda Engineering. A Camunda
+employee who submits independent content uses `community` with `creatorName` set to
+`Camunda / First Last`.
 
 #### creatorName (company name)
 
@@ -197,15 +198,14 @@ these names.
 
 | Contributor | creatorType | creatorName | links.docs |
 |---|---|---|---|
-| Camunda Engineering | `camunda` | `Camunda` | docs.camunda.io |
-| Camunda employee (independent) | `community` | `Camunda / [First Last]` | GitHub README |
-
-Note: `scripts/submit-listing.mjs` in camunda/marketplace maps the issue template's "Camunda
-Employee" answer to `camunda`, but nearly all existing independent-employee listings use
-`community`. Follow the corpus convention (`community`) until the discrepancy is resolved; flag
-a `camunda` value on an independent-employee listing for the reviewer instead of changing it.
-| Partner | `partner` | Partner company name | GitHub README or partner docs |
 | Community member | `community` | Individual's name | GitHub README |
+| Partner | `partner` | Partner company name | GitHub README or partner docs |
+| Camunda employee (independent) | `community` | `Camunda / [First Last]` | GitHub README |
+| Camunda Engineering | `camunda` | `Camunda` | docs.camunda.io |
+
+Note: the issue template answer "Camunda Employee" maps to `camunda` in
+`scripts/submit-listing.mjs` in camunda/marketplace. For an independent employee, change it to
+`community` and flag it for the reviewer.
 
 ## Common issues to catch when reviewing a listing
 

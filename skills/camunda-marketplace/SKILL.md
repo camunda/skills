@@ -5,7 +5,7 @@ description: |
 ---
 
 
-# Contributing to the Camunda Marketplace
+# Camunda Marketplace listings
 
 Drafts or revises a Marketplace listing and prepares it for submission. Anyone can use it: contributors preparing their own submission, and reviewers editing someone else's. All listing copy is US English, whatever spelling the submitter used.
 
@@ -17,7 +17,7 @@ Files, relative to this skill's folder:
 - `references/terms.md`: the terminology rules that apply to listings.
 - `references/editing-protocol.md`: six judgment rules (actor check, outcome over mechanism, and others).
 
-**Read all three references before you draft or check anything, every time.** Listing errors in the past came from rules that existed but were not loaded.
+**Read `marketplace-fields.md` and `editing-protocol.md` at Intake. Read `terms.md` before you start Draft.** Do this every time. Listing errors in the past came from rules that existed but were not loaded.
 
 ## Stages
 
@@ -120,7 +120,7 @@ When the user answers an open question or asks for a change after delivery, redr
 
 ## Decisions
 
-These come from the Marketplace content owner and override older text:
+These are Marketplace style decisions. They override older text:
 
 - Guidelines win over examples. A published listing that breaks a rule is not a reason to keep the break.
 - Acronyms stay as written; fields are shown separately, so there is no "first use".
