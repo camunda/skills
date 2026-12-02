@@ -1,7 +1,7 @@
 ---
 name: camunda-marketplace
 description: |
-  Use this skill when writing, revising, or reviewing a Camunda Marketplace listing (connector, blueprint, or partner solution), preparing a connector or blueprint submission, or checking a submitted listing before publication. Drafts a complete listing.md (frontmatter metadata plus markdown body) for camunda/marketplace, the source of truth, applying Camunda's Marketplace field guidelines and terminology rules, and returns it with image conventions (icon.png, gallery-*.png) and submission guidance (new-listing issue template or pull request). Works from pasted field values, a GitHub repo or README, or an existing listing.md.
+  Use this skill when writing, revising, or reviewing a Camunda Marketplace listing (connector, blueprint, or partner solution), preparing a connector or blueprint submission, or checking a submitted listing before publication. Drafts a complete listing.md (frontmatter metadata plus markdown body) for camunda/marketplace, the source of truth, applying Camunda's Marketplace field guidelines and terminology rules, and returns it with image conventions (icon and gallery image names) and submission guidance (new-listing issue template or pull request). Works from pasted field values, a GitHub repo or README, or an existing listing.md.
 ---
 
 
@@ -9,7 +9,7 @@ description: |
 
 Drafts or revises a Marketplace listing and prepares it for submission. Anyone can use it: contributors preparing their own submission, and reviewers editing someone else's. All listing copy is US English, whatever spelling the submitter used.
 
-The source of truth is the public repository `camunda/marketplace`. One listing is one directory `src/content/listings/<type>s/<slug>/` containing `listing.md` (frontmatter + markdown body) and its images (`icon.png`, `gallery-1.png`, ...). The frontmatter schema is defined in `src/content.config.ts` in that repository and is validated at build time. A malformed file fails the build.
+The source of truth is the public repository `camunda/marketplace`. One listing is one directory `src/content/listings/<type>s/<slug>/` containing `listing.md` (frontmatter + markdown body) and its images (`icon.<ext>`, `gallery-1.<ext>`, ...). The frontmatter schema is defined in `src/content.config.ts` in that repository and is validated at build time. A malformed file fails the build.
 
 Files, relative to this skill's folder:
 
@@ -74,7 +74,7 @@ Read the listing in the order a visitor sees it on the detail page: product name
 - Does the intro still describe outcomes, and the features mechanics?
 - Does the `seoDescription` take its own angle, or only shorten the intro?
 - Do the 5-word description and lead paragraph repeat each other or the product name?
-- Are the sections in proportion? A short `seoDescription` beside a long intro means facts went to the wrong fields.
+- Are the facts in the right fields? Do not judge by length. A short `seoDescription` beside a long intro is expected.
 - Do the features read as one set: consistent actor, no two covering the same thing, a sensible order?
 
 If any answer is a problem, go back to Allocate and fix the plan, then redraft. Do not patch one field.
@@ -106,7 +106,7 @@ The deliverable is a complete `listing.md`, plus image and submission guidance. 
 
 1. **listing.md:** the full file, frontmatter and body, in one fenced `markdown` code block so it copies cleanly. When revising an existing listing, mark each changed frontmatter field with a `# changed` comment on its line instead of annotating the copy.
 2. **Changes:** one line per change, labeled `fix` (mechanical) or `judgment call`, with the reason. For a new listing, omit this section.
-3. **Images:** state which files the listing directory needs: `icon.png` (required) and `gallery-1.png`, `gallery-2.png`, ... (optional). The skill does not create images. If the user submitted image URLs (the issue-template path asks for hosted, downloadable URLs), list them for the user to download into the directory.
+3. **Images:** state which files the listing directory needs: `icon.<ext>` (required) and `gallery-1.<ext>`, `gallery-2.<ext>`, ... (optional). `<ext>` is `png`, `jpg`, `jpeg`, `gif`, `svg`, or `webp`. Keep the real format of each image: never rename the file to another extension. The skill does not create images. If the user submitted image URLs (the issue-template path asks for hosted, downloadable URLs), list them for the user to download into the directory.
 4. **Submission:** give the user one of two paths:
    - **Issue template (recommended for external contributors):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml` and paste the field values. A pull request is created automatically from the submission.
    - **Direct pull request:** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. Do not run a local build; CI validates the schema, and every pull request gets a preview deployment with a comment on the PR. Tell the user to check the preview.
@@ -135,7 +135,7 @@ Optional. Submitting is outward-facing: it creates a fork, a branch, and a publi
 
 - `gh` is installed and authenticated.
 - No `[needs answer]` value and no open question remains in the listing.
-- `icon.png` exists as a local file. Without it, do not submit.
+- An `icon.<ext>` file exists as a local file. Without it, do not submit.
 
 **Steps, after approval:**
 

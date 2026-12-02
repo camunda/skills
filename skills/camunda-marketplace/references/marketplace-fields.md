@@ -44,9 +44,9 @@ community members.
 
 ```
 src/content/listings/<type>s/<slug>/listing.md   # frontmatter + markdown body
-                                 icon.png        # the listing icon
-                                 gallery-1.png   # optional image gallery
-                                 gallery-2.png
+                                 icon.<ext>       # the listing icon
+                                 gallery-1.<ext> # optional image gallery
+                                 gallery-2.<ext>
 ```
 
 The directory path carries the type (`connectors/`, `blueprints/`, `solutions/`) and the slug.
@@ -133,8 +133,8 @@ numbers from prose; that is a judgment call.
 
 ### Action targets
 
-All optional: `templates` (list of element templates, each with `url` and optional `id` and
-`name`), `saasTemplate` (only when different from `templates`), `smTemplate` (Self-Managed
+All optional: `templates` (list of importable files, each with `url` and optional `id` and
+`name`; element templates for a connector, or `.bpmn`, `.dmn`, and `.form` files for a blueprint; use raw downloadable URLs, because the "Use in SaaS" action imports them into Web Modeler), `saasTemplate` (only when different from `templates`), `smTemplate` (Self-Managed
 template or repo URL), and `video` (a YouTube or Vimeo URL; provider and id are parsed at build).
 
 ### Links and resources
@@ -187,8 +187,10 @@ ending punctuation. Start with an active verb where possible. Sentence case.
 
 ## Images
 
-- `icon.png`: the listing icon, shown on cards and the detail page.
-- `gallery-1.png`, `gallery-2.png`, ...: the image gallery on the detail page.
+- `icon.<ext>`: the listing icon, shown on cards and the detail page.
+- `gallery-1.<ext>`, `gallery-2.<ext>`, ...: the image gallery on the detail page. Files named `gallery-bpmn-1.<ext>` are process previews and come first.
+
+Supported formats for all images: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`. Keep the real format of the file. Do not rename it to `.png`.
 
 No size minimums are enforced in the repository. When the user submits through the issue template,
 they provide hosted, downloadable image URLs; the images are added to the listing directory with
