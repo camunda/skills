@@ -28,7 +28,8 @@
     }
   },
   "limitations": [
-    "Intake from a GitHub repo or README needs web fetch or gh access; without it the user pastes the source text."
+    "Intake from a GitHub repo or README needs web fetch or gh access; without it the user pastes the source text.",
+    "Optional submission (stage 9) needs an authenticated gh CLI and the user's explicit approval; without it the user submits manually."
   ],
   "differences": [
     "The skill produces a listing.md file and submission guidance; no host-specific tooling is required."

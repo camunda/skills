@@ -34,6 +34,7 @@ Copy this checklist and work through it in order:
 - [ ] 6. Whole-listing review
 - [ ] 7. Check
 - [ ] 8. Deliver
+- [ ] 9. Submit (only after explicit approval)
 ```
 
 ### 1. Intake
@@ -101,7 +102,7 @@ Check every field against this list. Fix mechanical findings. Record judgment ca
 
 ### 8. Deliver
 
-The deliverable is a complete `listing.md`, plus image and submission guidance.
+The deliverable is a complete `listing.md`, plus image and submission guidance. Delivering never submits anything.
 
 1. **listing.md:** the full file, frontmatter and body, in one fenced `markdown` code block so it copies cleanly. When revising an existing listing, mark each changed frontmatter field with a `# changed` comment on its line instead of annotating the copy.
 2. **Changes:** one line per change, labeled `fix` (mechanical) or `judgment call`, with the reason. For a new listing, omit this section.
@@ -109,6 +110,7 @@ The deliverable is a complete `listing.md`, plus image and submission guidance.
 4. **Submission:** give the user one of two paths:
    - **Issue template (recommended for external contributors):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml` and paste the field values. A pull request is created automatically from the submission.
    - **Direct pull request:** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. Do not run a local build; CI validates the schema, and every pull request gets a preview deployment with a comment on the PR. Tell the user to check the preview.
+   - **Submit for the user:** offer stage 9 in one line. Do not start it unless the user asks.
 5. **Flags:** items for someone else to decide (positioning concerns, contributor disagreement, missing or unreachable documentation, tags or images). See `editing-protocol.md` rule 5.
 6. **Open questions**, if any.
 
@@ -117,6 +119,32 @@ Before you send the deliverable, compare the listing.md with the original values
 #### Follow-up edits
 
 When the user answers an open question or asks for a change after delivery, redraft the affected fields and run Check on them. Then deliver the full listing.md again with the updated values. The Changes section lists only this round's new changes; Flags and Open questions list only items still open.
+
+### 9. Submit
+
+Optional. Submitting is outward-facing: it creates a fork, a branch, and a public pull request under the user's GitHub account. Do it only when the user explicitly approves it.
+
+**Approval rules:**
+
+- Never start this stage in the same turn as Deliver. Wait for the user's reply.
+- Before you act, ask for approval and show exactly what will happen: the GitHub account (from `gh auth status`), the target (`camunda/marketplace`, base branch `main`), the directory `src/content/listings/<type>s/<slug>/`, the files to add, and that the pull request is public.
+- Only a clear yes counts. Silence, a thanks, or a request to change the listing is not approval.
+- Approval covers this one submission. If the listing changes afterwards, or a step fails and needs a different action, ask again.
+
+**Preconditions.** If one fails, stop and give the manual paths from Deliver:
+
+- `gh` is installed and authenticated.
+- No `[needs answer]` value and no open question remains in the listing.
+- `icon.png` exists as a local file. Without it, do not submit.
+
+**Steps, after approval:**
+
+1. Fork `camunda/marketplace` if the user has no fork. Create a branch `add-listing-<slug>` from the latest `origin/main`.
+2. Add `listing.md` and the image files to `src/content/listings/<type>s/<slug>/`. Change no other file.
+3. Commit with the message `feat(listing): add <slug>`, push, and open a pull request against `main` with the title `Add listing: <slug>`. Write the description in plain words: what the listing is and who the creator is.
+4. Report the pull request URL. Tell the user that CI validates the listing and posts a preview link on the pull request.
+
+Do not merge the pull request. Do not push more changes to it without a new approval. The issue-template path is not automated: the form needs the user's own input, so give the link and the field values instead.
 
 ## Decisions
 
