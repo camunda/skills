@@ -29,13 +29,21 @@ established compound terms such as "workflow engine".
 ## About Camunda Marketplace
 
 [Camunda Marketplace](https://marketplace.camunda.com) is where teams discover and use extensions
-for Camunda. It contains three types of products, mapped to directory and `type` values:
+for Camunda. It contains three listing types, mapped to directory and `type` values:
 
 - **Connectors** (`connectors/`, `connector`): integrate Camunda processes with external tools.
 - **Blueprints** (`blueprints/`, `blueprint`): starting-point BPMN process models demonstrating
   business processes or advanced BPMN patterns.
 - **Partner solutions** (`solutions/`, `solution`): products built by partners; listings function
-  as lead generation. There is no in-Marketplace purchasing.
+  as lead generation. There is no in-Marketplace purchasing. A solution has no downloadable
+  content, so its availability is always `listing-only`.
+
+A **solution accelerator** is not a type. It is a listing with the category `Solution Accelerators`.
+Without downloadable content it has the type `solution`. With downloadable content it has the type
+`blueprint`. A listing without downloadable content has `availability: listing-only` and leaves
+`templates`, `smTemplate`, `runtimes`, and `connectorTypes` empty. Recognized migration
+partners are not self-service: the Technical Partner Manager team vets the partner and the
+Marketplace team adds the listing.
 
 Contributors include Camunda Engineering, Camunda employees working independently, partners, and
 community members.
@@ -179,7 +187,7 @@ Several sentences describing what the product does and the benefits it delivers.
 
 A `## Features` section. Each feature is a `###` title followed by its description.
 
-The issue-template route removes heading markers and link destinations, so a body submitted through the form loses this structure. Use a direct pull request when the body needs headings or links.
+The issue-template route removes headings, links, images, and HTML, so a body submitted through the form loses this structure. Use a direct pull request when the body needs headings. A reviewer can also add them in the pull request that the form creates.
 
 **Feature title.** Name of a feature or benefit. Start with an active verb where possible.
 Sentence case. No ending punctuation. Passes the actor check (`editing-protocol.md` rule 2).

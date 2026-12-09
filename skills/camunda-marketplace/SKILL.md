@@ -1,7 +1,7 @@
 ---
 name: camunda-marketplace
 description: |
-  Use this skill when writing, revising, or reviewing a Camunda Marketplace listing (connector, blueprint, or partner solution), preparing a connector or blueprint submission, or checking a submitted listing before publication. Drafts a complete listing.md (frontmatter metadata plus markdown body) for camunda/marketplace, the source of truth, applying Camunda's Marketplace field guidelines and terminology rules, and returns it with image conventions (icon and gallery image names) and submission guidance (new-listing issue template or pull request). Works from pasted field values, a GitHub repo or README, or an existing listing.md.
+  Use this skill when writing, revising, or reviewing a Camunda Marketplace listing (connector, blueprint, solution, or solution accelerator), preparing a submission, or checking a submitted listing before publication. Drafts a complete listing.md (frontmatter metadata plus markdown body) for camunda/marketplace, the source of truth, applying Camunda's Marketplace field guidelines and terminology rules, and returns it with image conventions (icon and gallery image names) and submission guidance (new-listing issue template or pull request). Works from pasted field values, a GitHub repo or README, or an existing listing.md.
 ---
 
 
@@ -51,6 +51,15 @@ Decide who the listing is from: Camunda Engineering, a Camunda employee working 
 
 - If the user is the author, ask them.
 - If you are reviewing someone else's submission, use two signals only: the declared contributor type and whether `creatorName` reads as a person or a company. If they disagree, or could disagree, flag it: a `partner` type next to any name that is not a recognizable company (a person's name, or a placeholder such as "Example Contributor") is a flag. The docs link's host is not a signal.
+
+Also decide the listing type and whether the listing has downloadable content (see `marketplace-fields.md`, About Camunda Marketplace):
+
+- A connector or a blueprint can have downloadable content. A solution is an offering built by a partner and never has it.
+- A solution accelerator is not a type. It is a listing with the category `Solution Accelerators`. Without downloadable content it has the type `solution`. With downloadable content it has the type `blueprint`.
+- A listing without downloadable content has `availability: listing-only` and leaves the templates, the Self-Managed template, and the connector fields empty. It needs a docs link and ideally a demo video.
+- Recognized migration partners are not self-service. Do not offer a submission path for them. Tell the user that the Technical Partner Manager team vets the partner and the Marketplace team adds the listing.
+
+If the type or the downloadable content is unclear, ask.
 
 ### 3. Ground
 
@@ -108,8 +117,8 @@ The deliverable is a complete `listing.md`, plus image and submission guidance. 
 2. **Changes:** one line per change, labeled `fix` (mechanical) or `judgment call`, with the reason. For a new listing, omit this section.
 3. **Images:** state which files the listing directory needs: `icon.<ext>` (required) and `gallery-1.<ext>`, `gallery-2.<ext>`, ... (optional). `<ext>` is `png`, `jpg`, `jpeg`, `gif`, `svg`, or `webp`. Keep the real format of each image: never rename the file to another extension. The skill does not create images. If the user submitted image URLs (the issue-template path asks for hosted, downloadable URLs), list them for the user to download into the directory.
 4. **Submission:** give the user one of two paths:
-   - **Issue template (new listings only):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml` and paste the field values. A pull request is created automatically from the submission. The script always creates a new directory with a new slug, so for a revision it creates a duplicate. It also removes Markdown heading markers and link destinations. For the body, write feature titles as bold labels with paragraph breaks, and do not rely on links.
-   - **Direct pull request (revisions, and listings whose headings or links must stay):** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. For a revision, edit the original directory and keep its slug and id. Do not run a local build; CI validates the schema, and every pull request gets a preview deployment with a comment on the PR. Tell the user to check the preview.
+   - **Issue template (new listings only):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml`. Enter the listing name as the issue title (the form has no separate name field), then paste the other field values. Fields marked with an asterisk are required; the rest are optional. A pull request is created automatically from the submission. The script always creates a new directory with a new slug, so for a revision it creates a duplicate. It also removes headings, links, images, and HTML from the body. For the body, write feature titles as bold labels with paragraph breaks, and do not rely on links. A reviewer can add headings in the pull request.
+   - **Direct pull request (revisions, and listings whose headings must stay):** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. For a revision, edit the original directory and keep its slug and id, or use the **Edit this page** link on the listing's detail page, which opens the file in GitHub's editor. Do not run a local build; CI validates the schema. A preview deployment is built only for pull requests with the label `deploy`. Tell the user to ask a maintainer for the label, then check the preview.
    - **Submit for the user:** offer stage 9 in one line. Do not start it unless the user asks.
 5. **Flags:** items for someone else to decide (positioning concerns, contributor disagreement, missing or unreachable documentation, tags or images). See `editing-protocol.md` rule 5.
 6. **Open questions**, if any.
@@ -142,7 +151,7 @@ Optional. Submitting is outward-facing: it creates a fork, a branch, and a publi
 1. Fork `camunda/marketplace` if the user has no fork. For a revision, keep the existing directory, slug, and id. Create a branch `add-listing-<slug>` from the latest `origin/main`.
 2. Add `listing.md` and the image files to `src/content/listings/<type>s/<slug>/`. Change no other file.
 3. Commit with the message `feat(listing): add <slug>`, push, and open a pull request against `main` with the title `Add listing: <slug>`. Write the description in plain words: what the listing is and who the creator is.
-4. Report the pull request URL. Tell the user that CI validates the listing and posts a preview link on the pull request.
+4. Report the pull request URL. Tell the user that CI validates the listing, and that a preview is built only after a maintainer adds the label `deploy`.
 
 Do not merge the pull request. Do not push more changes to it without a new approval. The issue-template path is not automated: the form needs the user's own input, so give the link and the field values instead.
 
