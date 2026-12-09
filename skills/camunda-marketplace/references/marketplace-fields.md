@@ -187,7 +187,7 @@ Several sentences describing what the product does and the benefits it delivers.
 
 A `## Features` section. Each feature is a `###` title followed by its description.
 
-The issue-template route removes headings, links, images, and HTML, so a body submitted through the form loses this structure. Use a direct pull request when the body needs headings. A reviewer can also add them in the pull request that the form creates.
+The issue-template route keeps headings but removes links, images, and HTML from the body.
 
 **Feature title.** Name of a feature or benefit. Start with an active verb where possible.
 Sentence case. No ending punctuation. Passes the actor check (`editing-protocol.md` rule 2).
