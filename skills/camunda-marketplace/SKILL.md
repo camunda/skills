@@ -55,7 +55,7 @@ Decide who the listing is from: Camunda Engineering, a Camunda employee working 
 Also decide the listing type and whether the listing has downloadable content (see `marketplace-fields.md`, About Camunda Marketplace):
 
 - A blueprint always has downloadable content. A solution accelerator is an offering without it and never has it. A connector can have it or be listing only.
-- Subcategories such as AI Agents and Migration Solutions are categories, not types. They are labels for browsing and filtering.
+- Subcategories such as Agentic Solutions and Migration Solutions are categories, not types. They are labels for browsing and filtering. The AI Agents link on the site filters by the use case `Agentic AI orchestration`.
 - A listing without downloadable content has `availability: listing-only` and leaves the templates, the Self-Managed template, and the connector fields empty. It needs a docs link and ideally a demo video.
 - Recognized migration partners are not self-service. Do not offer a submission path for them. Tell the user that the Technical Partner Manager team vets the partner and the Marketplace team adds the listing.
 
