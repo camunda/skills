@@ -39,9 +39,10 @@ for Camunda. It contains three listing types, mapped to directory and `type` val
   solution accelerator has no downloadable content, so its availability is always `listing-only`.
 
 A blueprint always has downloadable content (`templates`, `saasTemplate`, `smTemplate`, or
-`resources`). A listing without downloadable content is a solution accelerator and has
-`availability: listing-only`. It leaves `templates`, `smTemplate`, `runtimes`, and `connectorTypes`
-empty. Subcategories such as AI Agents and Migration Solutions are categories, which the site uses
+`resources`). A solution accelerator has no downloadable content and is always `listing-only`. A connector can
+also be `listing-only` and stays a connector, so missing downloads alone never change the type. Any
+listing without downloadable content has `availability: listing-only` and leaves `templates`,
+`smTemplate`, `runtimes`, and `connectorTypes` empty. Subcategories such as AI Agents and Migration Solutions are categories, which the site uses
 as browse and filter labels, not types. Recognized migration
 partners are not self-service: the Technical Partner Manager team vets the partner and the
 Marketplace team adds the listing.
