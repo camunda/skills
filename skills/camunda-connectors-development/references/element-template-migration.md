@@ -20,13 +20,13 @@ Before editing, show a human-readable plan grouped by resolution:
 | Constraint | Invalid or missing value | Target constraint and expected validation error |
 | Manual | Valid source configuration the target cannot support | Exact gap and required alternative or edit |
 
-Do not repeat constraint-covered work, dropdown choices, or source-invalid cases. Every manual row needs a concrete applicability condition and action. Keep shared `changes` focused on information relevant to most users (>50%): summarize new capabilities, major reorganizations, automatic transfers, required deployment work, and a generic test-and-documentation fallback. Call out broad intentional deprecations there; put rare configuration details in linked documentation.
+Do not repeat constraint-covered work, dropdown choices, or source-invalid cases. Every manual row needs a concrete applicability condition and action. Write `changes` for users: describe material differences from the source, what migrates automatically, and any action needed to finish manually. State the affected configuration and exact action; do not imply that migration performs it. Because the same text is shown for every element, focus on information relevant to most users (>50%). Call out intentional deprecations with their applicability and required action. Put rare configuration details in linked documentation, with a concise pointer in `changes` when users need it.
 
 Example of concise shared guidance:
 
 ```json
 {
-  "changes": "- New capabilities include reasoning controls, prompt caching, more model backends and authentication options, and custom chat model providers (Self-Managed/Hybrid).\n- Providers and backends are reorganized: Azure OpenAI and OpenAI-compatible move under OpenAI; Vertex AI moves under Google Gemini.\n- Authentication, supported endpoints, models, prompts, and other shared settings migrate automatically.\n- Make the v2 worker available and deploy a new process version; keep the v1 worker for deployed v1 processes.\n- Run the agent. If it does not work as expected, see the [upgrade guide](https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-upgrade/)."
+  "changes": "- New capabilities include reasoning controls, prompt caching, more model backends and authentication options, and custom chat model providers (Self-Managed/Hybrid).\n- Providers and backends are reorganized.\n- Authentication, supported endpoints, models, prompts, and other shared settings migrate automatically.\n- Run the agent. If it does not work as expected, see the [AI Agent upgrade guide](https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-upgrade/)."
 }
 ```
 
@@ -36,7 +36,7 @@ Review the plan with the user before implementation. Ask only about decisions th
 
 ## 4. Implement and verify
 
-The target template declares `updatePaths` in order. An update path uses `beforeVersion`; a cross-template migration uses `templateId`. Hints use full binding descriptors in `from` and `to`; optional `values` remaps stored values, with `values["*"]` as the fallback.
+The target template declares `updatePaths` in order. An update path uses `beforeVersion`; a cross-template migration uses `templateId`. Add a hint only when normal target defaults and update behavior would not produce the intended value. If a target default already provides the right behavior, omit the hint. Hints use full binding descriptors in `from` and `to`; optional `values` remaps stored values, with `values["*"]` as the fallback.
 
 ```json
 {
