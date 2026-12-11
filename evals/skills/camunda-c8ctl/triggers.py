@@ -20,6 +20,10 @@ def trigger_eval() -> Task:
                 "start-local-cluster",
                 "Spin up a local Camunda 8 cluster on my machine so I can experiment.",
             ),
+            Positive(
+                "full-local-setup",
+                "Set up Camunda locally end to end: the cluster, the modeler, and a first example process running.",
+            ),
         ],
         negative=[
             Negative(
