@@ -34,14 +34,17 @@ for Camunda. It contains three listing types, mapped to directory and `type` val
 - **Connectors** (`connectors/`, `connector`): integrate Camunda processes with external tools.
 - **Blueprints** (`blueprints/`, `blueprint`): starting-point BPMN process models demonstrating
   business processes or advanced BPMN patterns.
-- **Partner solutions** (`solutions/`, `solution`): products built by partners; listings function
-  as lead generation. There is no in-Marketplace purchasing. A solution has no downloadable
-  content, so its availability is always `listing-only`.
+- **Solution accelerators** (`solution-accelerators/`, `solution-accelerator`): offerings built by
+  partners; listings function as lead generation. There is no in-Marketplace purchasing. A
+  solution accelerator has no downloadable content, so its availability is always `listing-only`.
 
-A **solution accelerator** is not a type. It is a listing with the category `Solution Accelerators`.
-Without downloadable content it has the type `solution`. With downloadable content it has the type
-`blueprint`. A listing without downloadable content has `availability: listing-only` and leaves
-`templates`, `smTemplate`, `runtimes`, and `connectorTypes` empty. Recognized migration
+A blueprint always has downloadable content (`templates`, `saasTemplate`, `smTemplate`, or
+`resources`). A solution accelerator has no downloadable content and is always `listing-only`. A
+connector can also be `listing-only` and stays a connector, so missing downloads alone never change
+the type. Any listing without downloadable content has `availability: listing-only` and leaves
+`templates`, `smTemplate`, `runtimes`, and `connectorTypes` empty. Subcategories such as Agentic
+Solutions and Migration Solutions are categories for browsing and filtering, not types. The AI
+Agents link on the site filters by the use case `Agentic AI orchestration`. Recognized migration
 partners are not self-service: the Technical Partner Manager team vets the partner and the
 Marketplace team adds the listing.
 
@@ -57,7 +60,7 @@ src/content/listings/<type>s/<slug>/listing.md   # frontmatter + markdown body
                                  gallery-2.<ext>
 ```
 
-The directory path carries the type (`connectors/`, `blueprints/`, `solutions/`) and the slug.
+The directory path carries the type (`connectors/`, `blueprints/`, `solution-accelerators/`) and the slug.
 A listing that belongs to more than one type adds an explicit `type: [...]` frontmatter field.
 
 ## Frontmatter fields
@@ -84,7 +87,7 @@ Used for redirect pages.
 | Where it appears | Top of the listing page, cards, browse and search |
 | Example: Connector | `Hugging Face Connector` |
 | Example: Blueprint | `Intelligent Routing with Azure OpenAI` |
-| Example: Partner solution | `Mortgage Origination` |
+| Example: Solution accelerator | `Mortgage Origination` |
 | Guidelines | For connectors, always include the word Connector. For blueprints, use a descriptive title that conveys the process. Keep the product name's own casing. No ending punctuation. |
 
 ### Creator
