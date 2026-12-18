@@ -166,7 +166,7 @@ Optional. Submitting is outward-facing: it creates a fork, a branch, and a publi
 **Preconditions.** If one fails, stop and give the manual paths from Deliver:
 
 - `gh` is installed and authenticated.
-- No `[needs answer]` value and no open question remains in the listing, and `id` is a number.
+- No `[needs answer]` value and no open question remains in the listing, and `id` is a number. For a new listing whose only unresolved value is `id`, first use authenticated `gh` to read the latest `camunda/marketplace` `main` and set the next free id as described in `marketplace-fields.md`. Resolve that placeholder and its open question before evaluating this precondition and requesting final approval. If upstream cannot be read, stop and give the manual paths from Deliver.
 - An `icon.<ext>` file exists as a local file. Without it, do not submit.
 
 **Steps, after approval:**
