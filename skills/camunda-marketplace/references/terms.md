@@ -78,7 +78,6 @@ Source: A, D.
 
 - A connector that calls an LLM is not an agent. It can feed an agent or be used by one.
 - "agentic orchestration", not "agent orchestration", when describing what Camunda does.
-- Never "enterprise agentic automation" or "EAA".
 - The two agent types are "Camunda AI agent" and "external agent".
 - Camunda connector names follow the connector rule above: AI Agent connector, MCP Client connector, MCP Remote Client connector, Vector Database connector. Element template names: AI Agent Task, AI Agent Sub-process. Generic uses stay lowercase: "an AI agent", "MCP clients", "a vector database".
 - Lowercase generic terms: agentic orchestration, agentic AI, agent loop, tool, tool calling, tool definitions, system prompt, model provider, embedding model, vector store, vector database, MCP server.
@@ -128,7 +127,6 @@ All listing copy is US English, following AP style. Source: W.
 | email | e-mail | Source: T |
 | GitHub, LinkedIn, Salesforce | Github, Linkedin, SalesForce | Match the brand's own casing. Source: T |
 | log in (verb), login (noun) | login (verb) | Source: G |
-| patch | hotfix | Marketplace style decision. Judgment call. |
 
 ## Punctuation
 

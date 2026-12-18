@@ -90,6 +90,25 @@ Read the listing in the order a visitor sees it on the detail page: product name
 
 If any answer is a problem, go back to Allocate and fix the plan, then redraft. Do not patch one field.
 
+Then read the listing again for consistency and polish:
+
+- Is the product named the same way everywhere?
+- Do the frontmatter and the body agree, for example on `connectorTypes`, `availability`, `compatibleVersions`, and what can be downloaded?
+- Do the feature titles share one form (all start with a verb, or all are noun phrases), and are the feature descriptions of similar length?
+- Is the reader addressed the same way throughout ("you", not a mix of "you" and "users")?
+- Is the body's formatting the same across features (bold, lists, code)?
+- Does the same word open several feature titles, or does the intro repeat a feature's wording?
+- Is any sentence hard to follow on first reading: run-on, awkward, or vague?
+- Are there adjectives with no fact behind them, such as "seamless", "cutting-edge", "robust", or "powerful"?
+- Is anything left over from a README: setup headings, TODOs, emoji, badges, or code formatting in prose?
+- Is the tone direct, professional, and about what the product does for the reader?
+
+In text you wrote, fix every finding. In the submitter's text:
+
+- Fix clear defects: a product named two ways, README leftovers, inconsistent formatting.
+- Ask about frontmatter that contradicts the body. Do not pick a side.
+- For everything else, rewrite only a sentence that is hard to understand, as a judgment call. List other wording you would improve under Flags, with the suggested text, and leave the field as it is. Different wording for the same meaning is not a defect (`editing-protocol.md` rule 1).
+
 ### 7. Check
 
 Check every field against this list. Fix mechanical findings. Record judgment calls with your decision. Ask about anything you cannot decide. Repeat until only open questions remain.
@@ -123,7 +142,7 @@ The deliverable is a complete `listing.md`, plus image and submission guidance. 
    - **Issue template (new listings only):** open `https://github.com/camunda/marketplace/issues/new?template=new-listing.yml`. Enter the listing name as the issue title (the form has no separate name field), then paste the other field values. Fields marked with an asterisk are required; the rest are optional. A pull request is created automatically from the submission. The script always creates a new directory with a new slug, so for a revision it creates a duplicate. It removes links, images, and HTML from the body, so do not rely on links.
    - **Direct pull request (revisions):** in a fork or branch of `camunda/marketplace`, create `src/content/listings/<type>s/<slug>/` with `listing.md` and the images, then open a pull request against `main`. A new listing needs an `id`: the next free id (see `marketplace-fields.md`, id). For a revision, edit the original directory and keep its slug and id, or use the **Edit this page** link on the listing's detail page, which opens the file in GitHub's editor. Do not run a local build; CI validates the schema. A preview deployment is built only for pull requests with the label `deploy`. Tell the user to ask a maintainer for the label, then check the preview.
    - **Submit for the user:** offer stage 9 in one line. Do not start it unless the user asks.
-5. **Flags:** items for someone else to decide (positioning concerns, contributor disagreement, missing or unreachable documentation, tags or images). See `editing-protocol.md` rule 5.
+5. **Flags:** items for someone else to decide (positioning concerns, contributor disagreement, missing or unreachable documentation, tags or images, wording suggestions from the whole-listing review). See `editing-protocol.md` rule 5.
 6. **Open questions**, if any.
 
 Before you send the deliverable, compare the listing.md with the original values for fields you did not change, and the Changes list with your actual edits, field by field, including small ones such as a removed period. Every fact from the original appears somewhere in the result or under Open questions. Fix any mismatch.
@@ -166,7 +185,6 @@ These are Marketplace style decisions. They override older text:
 - Acronyms stay as written; fields are shown separately, so there is no "first use".
 - No em dashes.
 - `Camunda`, not `Camunda 8`.
-- `patch`, not `hotfix` (judgment call).
 - Prefer "process" to "workflow", except in the phrases `terms.md` allows.
 - A connector can feed an agent but is not one.
 - Validation happens in CI. Never require the user to run a local build before submitting.
