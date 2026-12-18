@@ -88,7 +88,7 @@ Read the listing in the order a visitor sees it on the detail page: product name
 - Are the facts in the right fields? Do not judge by length. A short `seoDescription` beside a long intro is expected.
 - Do the features read as one set: consistent actor, no two covering the same thing, a sensible order?
 
-If any answer is a problem, go back to Allocate and fix the plan, then redraft. Do not patch one field.
+If any answer is a problem, go back to Allocate and fix the plan, then redraft. Do not patch one field. For an existing listing, redraft only the fields that fail, as Allocate describes.
 
 Then read the listing again for consistency and polish:
 
@@ -105,8 +105,9 @@ Then read the listing again for consistency and polish:
 
 In text you wrote, fix every finding. In the submitter's text:
 
-- Fix clear defects: a product named two ways, README leftovers, inconsistent formatting.
-- Ask about frontmatter that contradicts the body. Do not pick a side.
+- Fix clear defects: grammar and spelling errors, a product named two ways, README leftovers, inconsistent formatting.
+- Ask about frontmatter that contradicts the body. Do not pick a side. Tags and categories are flagged instead (`editing-protocol.md` rule 5).
+- A title rewritten for the actor check keeps its new form, even if the titles then mix forms.
 - For everything else, rewrite only a sentence that is hard to understand, as a judgment call. List other wording you would improve under Flags, with the suggested text, and leave the field as it is. Different wording for the same meaning is not a defect (`editing-protocol.md` rule 1).
 
 ### 7. Check
