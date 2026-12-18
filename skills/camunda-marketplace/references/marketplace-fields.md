@@ -140,7 +140,7 @@ numbers from prose; that is a judgment call.
 |---|---|
 | Where it appears | Cards and search, under the product name |
 | Example | `Integrate people in your processes` |
-| Guidelines | Five words at most; the issue template sets this limit. Grammatically correct and readable. Sentence case. No ending punctuation. |
+| Guidelines | Aim for approximately five words, but prioritize clarity over strict word count. Grammatically correct and readable. Sentence case. No ending punctuation. |
 
 #### seoDescription (brief overview)
 
