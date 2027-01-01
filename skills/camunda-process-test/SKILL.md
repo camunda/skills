@@ -123,6 +123,8 @@ total = {m["processDefinitionId"]: m["totalElementCount"] for m in models}
 BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
 kinds = ("event", "task", "gateway", "subprocess", "transaction", "callactivity", "sequenceflow")
 for process in ET.parse(sys.argv[1]).getroot().iterfind(BPMN + "process"):
+    if process.get("isExecutable") != "true":
+        continue  # e.g. a partner pool: never deployed, and CPT does not count it
     pid = process.get("id")
     ids = {e.get("id") for e in process.iter() if e.tag.startswith(BPMN) and e.tag.lower().endswith(kinds)}
     covered = hit.get(pid, set())
@@ -132,7 +134,7 @@ PY
 
 The `uncovered` ids are the gaps to close. If the project sets `coverage.reportDirectory`, adjust the path.
 
-**Terminated elements *(8.10+)*:** the report counts only elements that completed; 8.8/8.9 count every element entered. An error end event, or an escalation end event caught by an interrupting boundary, never completes, so on 8.10+ its id stays uncovered. Accept that gap when a scenario asserts the element `IS_TERMINATED` (caught) or `IS_ACTIVE` (uncaught), and list it in the final reply.
+**Terminated elements *(8.10+)*:** the report counts only elements that completed; 8.8/8.9 count every element entered. An error end event, or an escalation end event caught by an interrupting boundary, never completes, so on 8.10+ its id stays uncovered. The same applies to an enclosing subprocess when every path through it ends in such an event; a subprocess with any normal completion path must still complete in a scenario. Accept these gaps only when a scenario asserts each element `IS_TERMINATED` (caught) or `IS_ACTIVE` (uncaught), and list them in the final reply.
 
 **Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** The agent already verifies coverage from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply so they can open it themselves. In an interactive local session you may additionally offer to open it on their behalf (`open` on macOS, `xdg-open` on Linux, `start` on Windows) — do not run that unprompted in a sandboxed / remote environment where it has no effect.
 
