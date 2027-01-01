@@ -278,13 +278,13 @@ c8ctl cancel pi <instanceKey>
 
 Use this lightweight loop for ongoing process health checks:
 
-1. **Scan active incidents** — the command returns a flat JSON list; group or filter by `errorType` / `elementId` in your tooling or shell:
+1. **Scan active incidents** — the command returns a flat JSON list; group by `Type` and `Message` (cut to 50 characters) in your tooling or shell:
 
    ```bash
-   c8ctl list inc --state=ACTIVE --json --fields=key,errorType,errorMessage,elementId,processInstanceKey
+   c8ctl list inc --state=ACTIVE --json --fields="Key,Type,Message,Process Instance"
    ```
 
-2. **Measure whether incidents are recurring** by inspecting the flat list for repeated `elementId` + similar `errorMessage` values across multiple instances. Recurrence signals a process/model/worker defect, not a one-off runtime glitch.
+2. **Measure whether incidents are recurring** by looking for the same `Type` + similar `Message` across multiple instances. The list has no element ID: run `c8ctl get inc <incidentKey> --json` on a few matches to compare `elementId` and the full `errorMessage`. Recurrence signals a process/model/worker defect, not a one-off runtime glitch.
 3. **Correlate with variables and instance state** on at least one failing example:
 
    ```bash
@@ -306,7 +306,7 @@ c8ctl list pi --json --fields="Key,State,Process ID"
 c8ctl list pd --json --fields="Key,Process ID,Version"
 ```
 
-`--fields` matches the output keys (the column headers, case-insensitive), not API field names: `bpmnProcessId` selects nothing. Quote `"Process ID"` so it works on every c8ctl version.
+On `list` and `search`, `--fields` matches the column headers (case-insensitive), not API field names: `bpmnProcessId` selects nothing. Quote headers with spaces, such as `"Process ID"`, so they work on every c8ctl version. `get` returns the API object, so use API field names there (`processInstanceKey`, `elementId`).
 
 ```bash
 c8ctl get inc <key> --json
@@ -318,6 +318,6 @@ c8ctl get inc <key> --json
 
 **Process won't start** — Verify the process ID matches a deployed definition (`c8ctl list pd`). Check required input variables.
 
-**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* add `--state=any`: `list jobs` shows only open jobs by default, which hides timed-out or failed jobs; before 5.0 `--state=any` is an error) and confirm a worker process is running for the matching task type.
+**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* add `--state=any`: `list jobs` shows only `CREATED` and `FAILED` jobs by default, which hides timed-out jobs and jobs with updated retries; before 5.0 `--state=any` is an error) and confirm a worker process is running for the matching task type.
 
 **Repeated identical incidents** — You're resolving without fixing. Read the error message every time; if it doesn't change, the root cause hasn't been addressed.
