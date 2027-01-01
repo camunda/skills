@@ -168,8 +168,8 @@ The handler's `type` must match the BPMN element's `<zeebe:taskDefinition type="
 A worker activates jobs only from the tenants it is configured with, not from every tenant the client is authorised against:
 
 - `camunda.client.tenant-id` (singular) — the client's default tenant, `<default>` if unset. Workers use it when `worker.defaults.tenant-ids` is not set.
-- `camunda.client.worker.defaults.tenant-ids` (plural) — the tenants for all workers, used instead of `tenant-id`.
+- `camunda.client.worker.defaults.tenant-ids` (plural) — the tenants for all workers, used instead of `tenant-id`. Exception: a list of exactly `["<default>"]` counts as not set, so workers still use `tenant-id`.
 - `tenantIds` on the annotation — adds tenants to whichever of the two defaults applies; it does not narrow them.
-- `camunda.client.worker.override.<jobType>.tenant-ids` — replaces the whole list for one worker. Use this to restrict a worker to specific tenants.
+- `camunda.client.worker.override.<jobType>.tenant-ids` — replaces the whole list for one worker. Use this to restrict a worker to specific tenants, including to only `<default>` when `tenant-id` is another tenant.
 
 To activate jobs from all tenants assigned to the client in the engine, set `tenantFilter = TenantFilter.ASSIGNED` on the annotation *(8.9+)*; configured tenant IDs are then ignored.
