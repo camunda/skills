@@ -76,7 +76,7 @@ Do not store the context as a static field — the runtime resets it per test.
 
 | Method | Use |
 |--------|-----|
-| `completeJobOfAdHocSubProcess(JobSelector, Consumer<CompleteAdHocSubProcessResultStep1>)` | Complete the **job-worker-mode** ad-hoc sub-process job. Inside the consumer call `.activateElement(elementId).variables(...)`, `.completionConditionFulfilled(true)`, and/or `.cancelRemainingInstances(true)` to drive the next loop iteration or close the AHSP. |
+| `completeJobOfAdHocSubProcess(JobSelector, Consumer<CompleteAdHocSubProcessResultStep1>)` | Complete the **job-worker-mode** ad-hoc sub-process job. Inside the consumer call either `.activateElement(elementId).variables(...)` to drive the next loop iteration, or `.completionConditionFulfilled(true)` (optionally with `.cancelRemainingInstances(true)`) to close the AHSP. Zeebe rejects a completion that does both. |
 | `completeJobOfAdHocSubProcess(JobSelector, variables, Consumer<…>)` | Same, with input variables for the activated tools. |
 
 Required when the BPMN ad-hoc sub-process carries a `<zeebe:taskDefinition type="…">` (job-worker mode — the mode the AI Agent Sub-process connector uses). A plain `COMPLETE_JOB` against the AHSP outer job will hang. See [authoring.md § COMPLETE_JOB_AD_HOC_SUB_PROCESS](authoring.md#complete_job_ad_hoc_sub_process) for the JSON equivalent; the internal-mode vs. job-worker-mode distinction is covered in **camunda-bpmn**.

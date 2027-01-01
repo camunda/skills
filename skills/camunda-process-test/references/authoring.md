@@ -4,7 +4,7 @@
 
 ## `.test.json` format
 
-Instruction-based CPT format (8.9+). Each `.test.json` file is loaded by `@TestCaseSource` and run as one parameterized JUnit test per `testCases[]` entry.
+Instruction-based CPT format (8.9+). Each `.test.json` file is loaded by the `ProcessTest.java` scaffold in [setup.md](setup.md#processtestjava) and run as one parameterized JUnit test per `testCases[]` entry.
 
 ## File skeleton
 
@@ -60,6 +60,26 @@ Completes a service-task job. Used for any `<bpmn:serviceTask>` without `<zeebe:
 
 `variables` is the output payload the mocked worker would produce. Leave empty unless a downstream gateway or DMN consumes a value the job sets.
 
+> **Output mappings: supply the variable the mapping reads, not the one it writes.** Before completing a job, read the task's `<zeebe:ioMapping>`. Each `<zeebe:output>` `source` expression is evaluated when the job completes, so the job's `variables` must contain what `source` refers to. Setting only the `target` name leaves `source` unresolved: the target becomes `null` and a gateway that reads it cannot match on it, so the default flow is taken.
+
+For example, an AI Agent Task (`io.camunda.agenticai:aiagent:1`) with this mapping:
+
+```xml
+<zeebe:output source="=agentJudge.responseJson.decision" target="judgeDecision" />
+```
+
+needs `agentJudge`, not `judgeDecision`:
+
+```json
+{
+  "type": "COMPLETE_JOB",
+  "jobSelector": { "elementId": "Agent_Judge" },
+  "variables": {
+    "agentJudge": { "responseJson": { "decision": "APPROVE" } }
+  }
+}
+```
+
 ### `COMPLETE_USER_TASK`
 
 Completes a Camunda user task (`<zeebe:userTask/>`).
@@ -108,8 +128,12 @@ Optional fields:
 
 - `variables` — variables set on the outer AHSP scope when the job completes.
 - `activateElements` — list of inner activities to start; each carries `elementId` and optional `variables`. Order matches the order specified.
-- `completionConditionFulfilled` (boolean, default `false`) — set `true` once the agent decides it is done; the AHSP terminates after the activated elements finish.
+- `completionConditionFulfilled` (boolean, default `false`) — set `true` once the agent decides it is done, and leave out `activateElements`. Inner activities still running from an earlier round must finish before the AHSP completes, unless `cancelRemainingInstances` is set.
 - `cancelRemainingInstances` (boolean, default `false`) — set `true` to cancel still-running inner activities when the AHSP completes.
+
+> **Never combine a non-empty `activateElements` with `completionConditionFulfilled: true`.** Zeebe rejects the job completion with `INVALID_ARGUMENT` ("No elements can be activated for ad-hoc sub-process … because the completion condition is fulfilled"). CPT retries until the assertion timeout and can hide the rejection behind a misleading error: `Expected to complete job [jobKind: AD_HOC_SUB_PROCESS, …] but no job is available.`
+
+Use two rounds: activate the tools and complete them, then complete the new AHSP job with the condition fulfilled. See [coverage-strategy.md § Two-round JSON pattern](coverage-strategy.md#two-round-json-pattern).
 
 A plain `COMPLETE_JOB` against the AHSP outer job will hang — the worker contract is `complete-with-result`, not `complete-with-variables`. The internal-mode vs. job-worker-mode distinction is covered in **camunda-bpmn**; the Java equivalent (`context.completeJobOfAdHocSubProcess`) is in [test-context.md § Ad-hoc sub-process completion](test-context.md#ad-hoc-sub-process-completion-89).
 
@@ -394,6 +418,8 @@ The full Java context API surface (`mockJobWorker`, `completeJobOfAdHocSubProces
 
 ### Class shape
 
+Give each `@Test` a `@DisplayName("<name>: <description>")` (`org.junit.jupiter.api.DisplayName`) so reports read like the JSON scenarios.
+
 ```java
 package io.camunda.tests;
 
@@ -401,6 +427,7 @@ import io.camunda.process.test.api.CamundaAssert;
 import io.camunda.process.test.api.CamundaSpringProcessTest;
 import io.camunda.process.test.api.TestDeployment;
 import io.camunda.client.CamundaClient;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -416,6 +443,7 @@ public class ExpenseApprovalJavaTest {
     @Autowired private CamundaClient camunda;
 
     @Test
+    @DisplayName("finance path — manager and finance approve: A 1500 Marketing expense needs both approvals.")
     void financePath_managerApprovesFinanceApproves() {
         var instance = camunda.newCreateInstanceCommand()
             .bpmnProcessId("expense-approval").latestVersion()
