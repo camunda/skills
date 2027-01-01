@@ -4,14 +4,14 @@
     "samples": {
       "timer-countdown": {
         "tokens": {
-          "input": 16,
-          "cache_write": 19496,
-          "cache_read": 313206,
-          "output": 4854
+          "input": 17,
+          "cache_write": 10436,
+          "cache_read": 334101,
+          "output": 5518
         },
-        "turns": 14,
+        "turns": 15,
         "tool_calls": 16,
-        "duration_s": 153
+        "duration_s": 136
       }
     }
   }
