@@ -318,6 +318,6 @@ c8ctl get inc <key> --json
 
 **Process won't start** — Verify the process ID matches a deployed definition (`c8ctl list pd`). Check required input variables.
 
-**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* add `--state=any`: `list jobs` shows only `CREATED` and `FAILED` jobs by default, which hides timed-out jobs and jobs with updated retries; before 5.0 `--state=any` is an error) and confirm a worker process is running for the matching task type.
+**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* `--state=any` also shows other states such as `COMPLETED`, `TIMEOUT_UPDATED` and `PRIORITY_UPDATED`; before 5.0 it is an error) and confirm a worker process is running for the matching task type.
 
 **Repeated identical incidents** — You're resolving without fixing. Read the error message every time; if it doesn't change, the root cause hasn't been addressed.

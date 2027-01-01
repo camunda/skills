@@ -80,7 +80,7 @@ Brief descriptions only. Use `c8ctl help <verb>` for resource-specific flags.
 | `list pi` | Running process instances |
 | `list ut` | User tasks |
 | `list inc` | Incidents. *(c8ctl 5.0+)* active only by default; `--state=any` shows all |
-| `list jobs` | Jobs (filter by `--type`, `--state`). *(c8ctl 5.0+)* only `CREATED` and `FAILED` by default; `--state=any` shows all (an error before 5.0) |
+| `list jobs` | Jobs (filter by `--type`, `--state`). *(c8ctl 5.0+)* only `CREATED`, `FAILED`, `RETRIES_UPDATED` and `TIMED_OUT` by default; `--state=any` shows all (an error before 5.0) |
 | `list profiles` / `plugins` / `users` / `roles` / `groups` / `tenants` | Configuration resources |
 | `search pd` / `pi` / `ut` / `inc` / `jobs` / `variables` | Search with wildcard and case-insensitive filters (older versions ignore these on `list`). *(c8ctl 5.0+)* deprecated except `search variables`; still works with a stderr notice |
 | `get pi <key> [--variables]` | Inspect one instance |
