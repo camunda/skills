@@ -1,7 +1,7 @@
 ---
 name: camunda-process-test
 description: |
-  Use this skill to draft test plans, then author, run, and maintain Camunda Process Test suites. Covers deterministic BPMN coverage, connector/tool integration tests, and whole-process business-outcome tests. Do not use it to author BPMN, DMN, FEEL, or forms, deploy live processes, or test UI/browser behavior.
+  Use this skill when a process needs a test plan or automated tests before go-live or after a change — every path, error, and timeout, with full coverage — even if Camunda Process Test isn't mentioned. Plans (TESTING.md), writes, and runs CPT suites (.test.json scenarios or Java) with Maven, including connector and whole-process outcome tests. Not for browser end-to-end, UI, or Tasklist click-through tests, unit tests of classes, authoring models, or deploying.
 ---
 
 # Camunda Process Test
@@ -26,7 +26,7 @@ Node.js POM reads the environment variable and standard Java layouts do not need
 
 ## Cross-References
 
-- **camunda-bpmn**: Run `c8ctl bpmn lint` on the process under test before authoring scenarios — failing lints surface as deploy-time `@TestDeployment` failures.
+- **camunda-bpmn**: Run the lint loop on the process under test before authoring scenarios — failing lints surface as deploy-time `@TestDeployment` failures.
 - **camunda-feel**: Use when a gateway condition or DMN entry is unclear; FEEL semantics drive which segment hits which branch.
 - **camunda-dmn**: Use when a DMN decision is the unit under test — CPT exercises it via the calling business rule task; pair with `npx dmnlint` for structural checks.
 - **camunda-job-workers**: Use when the handler code that backs a service task is itself under test — CPT drives BPMN reachability; worker unit tests drive handler behaviour.

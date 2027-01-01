@@ -1,13 +1,7 @@
 ---
 name: camunda-dmn
 description: |
-  Use this skill to author and validate DMN (Decision Model and Notation) decisions for Camunda 8 — decision tables and literal expressions inside a Decision Requirements Diagram (DRD).
-
-  Use for: creating or editing `.dmn` files, picking the right hit policy, wiring a business rule task in BPMN to a DMN decision, validating decisions structurally (`npx dmnlint`) and behaviourally (CPT preferred, deploy fallback).
-
-  Do not use for: writing FEEL syntax in detail (use camunda-feel), modelling the BPMN around a business rule task (use camunda-bpmn), authoring CPT test scenarios (use camunda-process-test).
-
-  **Workflow skill** — author the decision, lint it, run it.
+  Use this skill when the business, not developers, should own decision rules — eligibility, risk, routing, discounts — changing them without a code release or auditing which rule fired, even if DMN or decision tables aren't mentioned. Authors and validates DMN decision tables for Camunda 8. Not when the user asks for a function or script in a programming language.
 ---
 
 # Camunda DMN
@@ -79,6 +73,8 @@ Default to `UNIQUE`. Use `FIRST` for hard-then-soft semantics (e.g. "blocklist f
 
 `<zeebe:calledDecision>` also accepts `bindingType` — `latest` (default), `deployment`, `versionTag`. See **camunda-bpmn** for the binding-type table; `deployment` is the right choice when BPMN and DMN are co-deployed.
 
+If you edited the BPMN, run the BPMN lint loop (see **camunda-bpmn**) on it until clean — `dmnlint` does not check the BPMN side.
+
 ## FEEL inside DMN
 
 DMN uses FEEL in `inputExpression`, `inputEntry` (unary tests), `outputEntry`, and `literalExpression`. Unlike BPMN, **no `=` prefix** — every `text` element is parsed as FEEL.
@@ -91,14 +87,14 @@ See [references/feel-in-dmn.md](references/feel-in-dmn.md) for the unary-test gr
 
 Two layers — run both before declaring a file done.
 
-**1. Structural lint.** A DMN edit is not structurally done until `npx dmnlint` reports zero issues.
+**1. Structural lint.** A DMN edit is not structurally done until `npx dmnlint` reports zero issues. Loop: lint → targeted XML edits → re-lint until clean. If the same issue survives three fix attempts, stop and report it to the user instead of rewriting the file or disabling the rule.
 
 ```bash
 [ -f .dmnlintrc ] || echo '{ "extends": "dmnlint:recommended" }' > .dmnlintrc
 npx --yes dmnlint path/to/decision.dmn
 ```
 
-For directory-wide work, discover `.dmn` files recursively first (skip `.git`, `node_modules`, `target`, `build`, `.gradle`, `.mvn`, `.idea`, `.settings`, `.snapshots`), then lint each discovered file. Keep a fix loop open: lint → targeted XML edits → re-lint until the set is clean.
+For directory-wide work, discover `.dmn` files recursively first (skip `.git`, `node_modules`, `target`, `build`, `.gradle`, `.mvn`, `.idea`, `.settings`, `.snapshots`), then run the same loop on each discovered file until the whole set is clean.
 
 Common rules: `label-required` (add a `name`), `no-duplicate-requirements` (drop the duplicate `informationRequirement` edge). See [references/dmnlint.md](references/dmnlint.md) for the full rule → fix mapping.
 

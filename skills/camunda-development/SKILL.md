@@ -1,9 +1,7 @@
 ---
 name: camunda-development
 description: |
-  Use this skill FIRST for any Camunda 8 integration or BPMN step that talks to another system — Slack, REST/HTTPS, webhooks, Kafka, S3, internal microservices, AI/LLM agents. The right implementation can't be read off the request's keywords (a "webhook" might be an OOTB connector or a custom inbound one; "LLM" a custom worker or the AI Agent connector); this skill weighs the full requirements (reusability, throughput, in-process state, transport, decision style) and hands off to camunda-connectors, camunda-connectors-development, camunda-job-workers, or camunda-ai-agents.
-
-  Do not use for the actual build — switch to the focused skill it points to.
+  Use this skill first when a process step must call or receive from another system — an API, Slack, Kafka, a webhook, an internal service, or an LLM — and it is still open whether to use a connector, a job worker, or an AI agent, even if those terms aren't mentioned. Weighs the requirements, then hands off.
 ---
 
 # Camunda Development
@@ -94,7 +92,7 @@ When a process spans multiple service tasks, user tasks, and business-rule tasks
    - forms
    - BPMN execution wiring updates
 4. Run domain validation loops:
-   - BPMN: `c8ctl bpmn lint` (and compatibility checks as needed)
+   - BPMN: the lint loop until lint-clean (see **camunda-bpmn**)
    - DMN: `npx --yes dmnlint` (structural) + FEEL/hit-policy test execution (see **camunda-dmn**)
    - Forms: JSON schema validity — required fields, `schemaVersion`, component `key` uniqueness (see **camunda-forms**)
 5. Run a cross-artifact wiring audit before deployment:

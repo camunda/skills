@@ -10,8 +10,8 @@ Use this structure when a process contains connectors, agent tools, or business 
 
 ## Deterministic process tests
 
-- Reach 100% of all reachable BPMN elements and sequence flows.
-- Cover every gateway outcome, loop, end state, no-tool response, and agent tool.
+- Meet the coverage goal recorded in the test plan. Propose 100% of reachable BPMN elements and sequence flows as the default for a new suite.
+- At the 100% default, cover every gateway outcome, loop, end state, no-tool response, and agent tool.
 - Control agent and connector jobs deterministically. Never call a model or external endpoint.
 - Keep canonical intent in importable CPT JSON when the instruction format can express it. Use Java only for orchestration or assertions that JSON cannot express.
 - Treat unreachable elements as BPMN defects. Name them; do not silently remove them from the denominator.
@@ -64,12 +64,12 @@ After the selected automated suites run, emit:
 
 - total reachable process element and sequence-flow coverage;
 - connector/tool paths covered versus total, when point-integration tests apply;
-- Whole-process path count and named outcomes, when that layer applies;
+- whole-process path count and named outcomes, when that layer applies;
 - per-suite and per-scenario/run coverage;
 - machine-readable coverage data;
 - interactive HTML with completed-element and taken-flow BPMN highlighting.
 
-Open the HTML report after a passing local interactive run. If opening is unavailable, immediately print its absolute path.
+Print the absolute path of the HTML report after every run, passing or failing. In a local interactive session, offer to open it; do not open it unprompted.
 
 ## Live extension points
 

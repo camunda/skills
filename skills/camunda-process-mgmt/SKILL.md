@@ -1,13 +1,7 @@
 ---
 name: camunda-process-mgmt
 description: |
-  Use this skill to deploy BPMN, DMN, and form resources to a Camunda 8 cluster and operate live processes via c8ctl.
-
-  Use for: deploying resources, starting process instances, inspecting running instances, listing or searching definitions and incidents, resolving incidents, completing user tasks, publishing correlation messages, cancelling instances, debugging stuck processes.
-
-  Do not use for: authoring the BPMN, DMN, or form content itself (use camunda-bpmn, camunda-feel, camunda-forms), or installing and configuring c8ctl itself (use camunda-c8ctl).
-
-  **Workflow skill** — operate a live cluster end-to-end. Covers c8ctl deploy, run, watch, list pi, search inc, complete ut, resolve inc, publish msg, cancel pi.
+  Use this skill when a modeled process has to run or be operated — deploy it, start it with test data, find where a case is or why it's stuck, resolve incidents, complete tasks, publish messages, or cancel — even if Camunda or c8ctl isn't mentioned. Operates Camunda 8 clusters with c8ctl; it does not author models.
 ---
 
 # Camunda Process Management
@@ -62,12 +56,13 @@ Deploy an entire directory (recursive):
 c8ctl deploy ./my-project
 ```
 
-Pre-deploy checks (recommended):
+Pre-deploy checks:
 
-1. Lint BPMN before deployment:
+1. Every BPMN resource must be lint-clean before deployment — Camunda ruleset applied, zero errors, zero warnings. Run the full BPMN lint loop (see **camunda-bpmn**) on each one, including existing files you didn't edit. A zero-issue `c8ctl bpmn lint` report alone is not enough: without `modeler:executionPlatformVersion` it skips the Camunda rules.
 
    ```bash
-   c8ctl bpmn lint process.bpmn
+   # One command: lints only once the Camunda ruleset is confirmed. Fix and re-run until errorCount and warningCount are 0.
+   if c8ctl --dry-run bpmn lint --json process.bpmn | grep -q 'camunda-compat/camunda-cloud-'; then c8ctl bpmn lint --json process.bpmn; else echo "Camunda ruleset not applied: set modeler:executionPlatformVersion, or upgrade c8ctl to >= 3.1.0"; false; fi
    ```
 
 2. Validate DMN and form files if present (see **camunda-dmn** and **camunda-forms** workflows), then deploy only the resources that are ready.
@@ -94,7 +89,7 @@ c8ctl list pd
 c8ctl search pd --iname="MyProcess"
 ```
 
-Each deployment creates a new version of any resource it contains. Use `c8ctl list pd --fields Key,Name,Version` to see versions.
+Each deployment creates a new version of any resource it contains. Use `c8ctl list pd --fields Key,Name,Version` to see versions. *(c8ctl 5.0+)* `list pd` shows only the latest version of each definition by default; add `--allVersions` to see every version.
 
 ### Starting Process Instances
 
@@ -160,10 +155,10 @@ List active instances:
 c8ctl list pi
 ```
 
-Search by process name (`i` prefix means case-insensitive substring match):
+Filter by process ID (the BPMN process `id`, exact match):
 
 ```bash
-c8ctl search pi --iprocessDefinitionName="MyProcess"
+c8ctl list pi --id=<bpmnProcessId>
 ```
 
 Get instance details with variables:
@@ -204,8 +199,10 @@ List active incidents:
 
 ```bash
 c8ctl list inc
-c8ctl search inc --state=ACTIVE
+c8ctl list inc --state=ACTIVE
 ```
+
+*(c8ctl 5.0+)* `list inc` returns only active incidents by default; pass `--state=any` to include resolved ones.
 
 Filter by error message:
 
@@ -213,12 +210,14 @@ Filter by error message:
 c8ctl search inc --ierrorMessage="Connection refused"
 ```
 
+Keep `search` for case-insensitive and wildcard filters (`--iname`, `--ierrorMessage`, …): older c8ctl versions ignore them on `list`. From c8ctl 5.0, `search pi|pd|ut|inc|jobs` still works but prints a deprecation notice on stderr (`search variables` is not deprecated).
+
 **Debug workflow** when a process has an incident:
 
 1. **Find the incident** and read the error type + message:
 
    ```bash
-   c8ctl search inc --state=ACTIVE
+   c8ctl list inc --state=ACTIVE
    ```
 
 2. **Inspect the instance variables** at the failure point:
@@ -279,13 +278,13 @@ c8ctl cancel pi <instanceKey>
 
 Use this lightweight loop for ongoing process health checks:
 
-1. **Scan active incidents** — the command returns a flat JSON list; group or filter by `errorType` / `elementId` in your tooling or shell:
+1. **Scan active incidents** — the command returns a flat JSON list; group by `Type` and `Message` (cut to 50 characters) in your tooling or shell:
 
    ```bash
-   c8ctl search inc --state=ACTIVE --json --fields=key,errorType,errorMessage,elementId,processInstanceKey
+   c8ctl list inc --state=ACTIVE --json --fields="Key,Type,Message,Process Instance"
    ```
 
-2. **Measure whether incidents are recurring** by inspecting the flat list for repeated `elementId` + similar `errorMessage` values across multiple instances. Recurrence signals a process/model/worker defect, not a one-off runtime glitch.
+2. **Measure whether incidents are recurring** by looking for the same `Type` + similar `Message` across multiple instances. The list has no element ID: run `c8ctl get inc <incidentKey> --json` on a few matches to compare `elementId` and the full `errorMessage`. Recurrence signals a process/model/worker defect, not a one-off runtime glitch.
 3. **Correlate with variables and instance state** on at least one failing example:
 
    ```bash
@@ -303,17 +302,22 @@ For SLA and throughput trends (not just incident triage), pair this runbook with
 Pass `--json` per call, optionally narrowed with `--fields`. Don't toggle session-wide output mode — see **camunda-c8ctl** for the why.
 
 ```bash
-c8ctl list pi --json --fields=key,state,bpmnProcessId
-c8ctl list pd --json --fields=key,bpmnProcessId,version
+c8ctl list pi --json --fields="Key,State,Process ID"
+c8ctl list pd --json --fields="Key,Process ID,Version"
+```
+
+On `list` and `search`, `--fields` matches the column headers (case-insensitive), not API field names: `bpmnProcessId` selects nothing. Quote headers with spaces, such as `"Process ID"`, so they work on every c8ctl version. `get` returns the API object, so use API field names there (`processInstanceKey`, `elementId`).
+
+```bash
 c8ctl get inc <key> --json
 ```
 
 ### Troubleshooting
 
-**Deployment fails** — Run `c8ctl bpmn lint process.bpmn` first (see **camunda-bpmn**). Most deploy errors are caught by the linter pre-deploy.
+**Deployment fails** — Run the BPMN lint loop first (see **camunda-bpmn**). Most deploy errors are caught by the linter pre-deploy, provided the Camunda ruleset applies.
 
 **Process won't start** — Verify the process ID matches a deployed definition (`c8ctl list pd`). Check required input variables.
 
-**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` and confirm a worker process is running for the matching task type.
+**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* `--state=any` also shows other states such as `COMPLETED`, `TIMEOUT_UPDATED` and `PRIORITY_UPDATED`; before 5.0 it is an error) and confirm a worker process is running for the matching task type.
 
 **Repeated identical incidents** — You're resolving without fixing. Read the error message every time; if it doesn't change, the root cause hasn't been addressed.

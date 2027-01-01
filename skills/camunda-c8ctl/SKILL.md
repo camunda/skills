@@ -1,13 +1,7 @@
 ---
 name: camunda-c8ctl
 description: |
-  Use this skill to install, configure, and operate c8ctl (the Camunda 8 CLI), the foundation the other camunda-* skills build on.
-
-  Use for: starting a local cluster via c8run, connecting to Camunda 8 SaaS or Self-Managed via already-configured profiles, switching between connection profiles, managing connector secrets for the local cluster, switching c8ctl output modes for AI and scripting use, and any time another camunda-* skill calls c8ctl — load this first for the conventions (flags, profiles, output modes) shared across commands.
-
-  Do not use for: writing BPMN (use camunda-bpmn), writing FEEL (use camunda-feel), or deploying and operating running processes (use camunda-process-mgmt — that skill builds on c8ctl).
-
-  **Utility skill** — the foundation other camunda-* skills build on. Covers c8ctl cluster, c8ctl use profile, and the four default c8ctl plugins.
+  Use this skill when someone needs a Camunda 8 cluster to work against — run one locally to try a process, connect to SaaS or Self-Managed, switch profiles, or set local connector secrets — and before other skills run c8ctl. Installs and configures c8ctl, the Camunda 8 CLI. Not for databases or other local services.
 ---
 
 # Camunda c8ctl CLI
@@ -88,6 +82,17 @@ If any command exits non-zero, the installed c8ctl is older than 3.0.0 and lacks
 npm install -g @camunda8/cli
 ```
 
+### Full local setup
+
+When a user wants a complete first-run local environment, use `c8ctl setup` *(c8ctl 4.7.0+)*. Its wizard can start c8run, install Desktop Modeler, create the Rocket Launch example, install AI assistant skills and the cluster MCP server, then deploy the example and start an instance.
+
+- Preview with `c8ctl setup --dry-run --json`; it prints the plan without changes.
+- Non-interactive runs install nothing without `--yes`. Pass `--yes` only after the user approves the previewed defaults. `--no-modeler` skips Desktop Modeler.
+- `--docs-mcp` adds the docs MCP server, which needs a browser sign-in on first use. Ask the user to complete it; never sign in for them.
+- `c8ctl setup --remove` previews removing setup-managed components, including stopping and purging the local cluster. Add `--yes` only with explicit user approval.
+
+If Node.js 22.18.0 or later is unavailable, c8ctl cannot run. Use the [Camunda 8 Run install and start guide](https://docs.camunda.io/docs/self-managed/quickstart/developer-quickstart/c8run/install-start/) to download, extract, and start c8run manually. This fallback starts the cluster only; continue with Desktop Modeler and the [manual getting-started steps](https://docs.camunda.io/docs/guides/getting-started-hello-world/#step-1-set-up-camunda-8-locally).
+
 ### Pick a Cluster
 
 c8ctl needs a cluster to talk to. Before configuring a profile, **ask the user which cluster they want to use**:
@@ -102,6 +107,8 @@ If the user hasn't decided and is doing local development, **suggest local c8run
 ### Local Cluster (c8ctl cluster)
 
 c8ctl ships with a default `cluster` plugin that wraps [c8run](https://docs.camunda.io/docs/self-managed/setup/deploy/local/c8run/). It downloads, starts, and stops a local Camunda 8 cluster for you.
+
+For a complete first-run environment, use **Full local setup** above. Use `c8ctl cluster start` when the user only needs a local cluster.
 
 Before starting a new local cluster, run a quick preflight so you don't restart unnecessarily and you catch Java/runtime issues early:
 
@@ -206,7 +213,7 @@ Quick tour (examples omit `--profile=<name>` for brevity — pass it explicitly 
 c8ctl get topology
 c8ctl list pd                                  # deployed process definitions
 c8ctl list pi                                  # running process instances
-c8ctl search inc --state=ACTIVE                # active incidents
+c8ctl list inc --state=ACTIVE                  # active incidents
 
 # Develop / deploy
 c8ctl deploy ./process.bpmn                    # deploy a single resource
@@ -231,7 +238,7 @@ For AI-driven and scripted use, request JSON per command and combine with `--fie
 
 ```bash
 # Per-command JSON (deterministic, does not mutate session state)
-c8ctl list pd --json --fields=key,bpmnProcessId,version,name
+c8ctl list pd --json --fields="Key,Process ID,Version,Name"
 
 # Preview an API request without executing it
 c8ctl deploy ./process.bpmn --dry-run

@@ -69,7 +69,7 @@ boundary. Ask the user to choose when it is not already clear.
 
 | ID | Test | Guarantee |
 |---|---|---|
-| S-1 | `segment/<contract>` | <single observable guarantee> |
+| S-1 | `point-integration/<contract>` | <single observable guarantee> |
 
 <State live-worker race, cancellation, side-effect, credential, or network
 limitations when they apply.>

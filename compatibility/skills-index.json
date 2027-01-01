@@ -82,6 +82,13 @@
       "status": "portable-with-adapter"
     },
     {
+      "name": "camunda-marketplace",
+      "skillDirectory": "skills/camunda-marketplace",
+      "skillMarkdown": "skills/camunda-marketplace/SKILL.md",
+      "sidecar": "skills/camunda-marketplace/portability.json",
+      "status": "portable"
+    },
+    {
       "name": "camunda-process-mgmt",
       "skillDirectory": "skills/camunda-process-mgmt",
       "skillMarkdown": "skills/camunda-process-mgmt/SKILL.md",

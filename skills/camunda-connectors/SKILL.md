@@ -1,13 +1,8 @@
 ---
 name: camunda-connectors
 description: |
-  Use this skill to browse, configure, and apply pre-built Camunda connectors (REST, Slack, Kafka, AWS, etc.) via element templates (also known as connector templates).
-
-  Use for: discovering available connector templates, inspecting their properties, applying a template to a service task or message event, configuring input mappings (URLs, request bodies, secrets) and result expressions, understanding the element template schema, debugging connector configuration in BPMN.
-
-  Do not use for: writing free-form REST calls in service tasks (this skill is specifically for templated connectors), or modelling the BPMN structure itself (use camunda-bpmn).
-
-  **Workflow skill** — discover, inspect, then apply. Covers c8ctl element-template search, info, get-properties, apply, get, sync.
+  Use this skill when a process step should call a common service without custom code — REST, Slack, email, Kafka, AWS, Salesforce, and similar — even if connectors aren't mentioned. Finds, configures, and applies Camunda 8's pre-built connector templates to BPMN elements with c8ctl. Not for building new connectors; use camunda-connectors-development.
+  Covers c8ctl template discovery, configuration, application, and updates.
 ---
 
 # Camunda Connectors
@@ -18,6 +13,7 @@ Browse and configure pre-built Camunda connectors using element templates. Apply
 
 - c8ctl CLI installed and configured (`c8ctl add profile`) — provides `c8ctl element-template` commands
 - **Local OOTB catalog synced** — run `c8ctl element-template sync` **once** before using `search`, `info`, `get-properties`, `get`, or `apply` with an OOTB template ID. Re-run (optionally with `--prune`) to pick up upstream changes. Applying a template from a local file path or `https://` URL bypasses the cache and does not require sync.
+- **c8ctl ≥ 4.6.1** for `element-template update`.
 - **c8ctl ≥ 3.2.0** for `--engine-version` on discovery commands and `--set` FEEL auto-`=`. If a command or flag is unavailable, ask the user to upgrade: `npm install -g @camunda8/cli`
 
 ## Cross-References
@@ -88,7 +84,7 @@ The `<template>` argument can be:
 ```bash
 c8ctl element-template apply <id> <element> process.bpmn | diff process.bpmn -    # preview the diff
 c8ctl element-template apply <id> <element> process.bpmn > new-process.bpmn       # write to a different file
-c8ctl element-template apply <id> <element> process.bpmn | c8ctl bpmn lint        # apply and lint in one pipeline
+c8ctl element-template apply <id> <element> process.bpmn | c8ctl bpmn lint        # quick preview lint — not the lint loop
 ```
 
 Apply writes `zeebe:modelerTemplate`, `zeebe:modelerTemplateVersion`, `zeebe:modelerTemplateIcon`, `zeebe:taskDefinition`, the **entire `zeebe:ioMapping` block (inputs *and* outputs)**, and the `zeebe:taskHeaders` onto the element. All of those must stay consistent — `apply` owns them. In particular, custom `<zeebe:output>` mappings hand-added to a connector element will be wiped on the next `apply` — put downstream extraction on a separate activity, or on the next flow element's `<zeebe:ioMapping>` (end events accept it too).
@@ -124,6 +120,23 @@ Note the `string(userId)` wrapper — `userId` is a number and FEEL does not aut
 **Defaults bake in.** `apply` materializes every active property with a default into the BPMN — `<zeebe:input>`, `<zeebe:output>`, `<zeebe:taskHeaders>`, and `<zeebe:property>` entries — not just the keys you `--set`. The defaults are captured at apply time — if the template later ships a new default, this BPMN keeps the old value.
 
 **Re-apply.** Omitted `--set` keys keep their current XML value, so single-property re-applies don't disturb the rest. Exception: dropdowns reset to the template default on every re-apply.
+
+### Updating Elements to a Newer Template — `update` *(c8ctl 4.6.1+)*
+
+`update` moves elements that already carry a template to a newer version of it (or to another template via `--to <id>[@<n>]`, path, or URL), carrying values across and reporting each change. Prefer it over re-running `apply` on a new catalog version — `apply` resets dropdowns.
+
+```bash
+c8ctl element-template update <template-id> process.bpmn --dry-run             # preview, writes nothing
+c8ctl element-template update <template-id> [<element-id>] process.bpmn -i     # write: all matching elements, or one
+```
+
+- **Selection.** `<template-id>` is the template in use today; one ID per command. Without an element ID, every element on it (any version) is updated; with one, only that element, and it must use `<template-id>`.
+- **Target.** Default: latest version compatible with the BPMN's `executionPlatformVersion`; `sync` first.
+- **Values.** Same-key values carry over. A value the target binds under another key moves only via a migration recipe in the target (`metadata.migratesFrom`), `--recipe <file>`, or `--map <from>=<to>`; the rest is reported.
+- **Report.** Markers: `+` new, `~` changed, `>` moved, `-` dropped, plus recipe notes. `--json` gives the structured form; prefer it for agents.
+- **Safety.** The file is written once, only if **every** selected element migrates. `--dry-run` exits 1 if one would fail or the write needs `--allow-lossy` — pass it only after reading every dropped value.
+
+Per-connector recipes are not covered here yet; for the AI Agent v1 → v2 move, see **camunda-ai-agents**.
 
 ### Result Mapping — `resultVariable` and `resultExpression`
 
@@ -185,7 +198,12 @@ Resulting BPMN (the `data:image/svg+xml;base64,...` icon blob is elided here for
 </bpmn:serviceTask>
 ```
 
-After applying, validate with `c8ctl bpmn lint process.bpmn`.
+After applying, run the BPMN lint loop (see **camunda-bpmn**) until the BPMN is lint-clean. `apply` succeeding is not evidence the BPMN is clean.
+
+```bash
+# One command: lints only once the Camunda ruleset is confirmed. Fix and re-run until errorCount and warningCount are 0.
+if c8ctl --dry-run bpmn lint --json process.bpmn | grep -q 'camunda-compat/camunda-cloud-'; then c8ctl bpmn lint --json process.bpmn; else echo "Camunda ruleset not applied: set modeler:executionPlatformVersion, or upgrade c8ctl to >= 3.1.0"; false; fi
+```
 
 ### Common Pitfalls
 

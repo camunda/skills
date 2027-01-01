@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "camunda-skills",
   "description": "Official Camunda 8 development skills for AI coding agents.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Camunda",
     "url": "https://camunda.com"

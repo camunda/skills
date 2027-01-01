@@ -20,6 +20,7 @@ These skills use the [Agent Skills](https://agentskills.io) open standard. The p
 | **camunda-connectors** | Browse and configure pre-built connectors through element templates |
 | **camunda-development** | Choose between connectors, custom connector templates, and job workers before implementing an integration |
 | **camunda-job-workers** | Implement job workers in Java, Camunda Spring Boot, or TypeScript |
+| **camunda-marketplace** | Draft, revise, or review a Camunda Marketplace listing and prepare it for submission to camunda/marketplace |
 | **camunda-connectors-development** | Build custom Camunda 8 connectors with a JSON template or the Connectors SDK |
 | **camunda-process-mgmt** | Deploy resources, inspect instances, resolve incidents, and complete tasks through c8ctl |
 | **camunda-process-test** | Author and run Camunda Process Test suites with full BPMN coverage |
@@ -65,6 +66,7 @@ This matrix is intentionally keyed to [`compatibility/skills-index.json`](compat
 | `camunda-feel` | `portable-with-adapter` | [`portability.json`](skills/camunda-feel/portability.json) | Hosts provide the FEEL engine, variables, and file adapters. The default c8ctl evaluation path requires a Camunda 8.9+ cluster; local and cluster engines can differ. |
 | `camunda-forms` | `portable-with-adapter` | [`portability.json`](skills/camunda-forms/portability.json) | Hosts provide JSON editing/validation and optional c8ctl checks. Live form linking needs a Camunda 8.8+ BPMN project. |
 | `camunda-job-workers` | `portable-with-adapter` | [`portability.json`](skills/camunda-job-workers/portability.json) | Hosts map source editing, SDK/build commands, and worker execution. Java/Spring targets need a reachable Camunda 8.8+ cluster; the orchestration TypeScript path requires 8.9+. |
+| `camunda-marketplace` | `portable` | [`portability.json`](skills/camunda-marketplace/portability.json) | Text drafting and review only. Intake from a GitHub repo or README needs web fetch or gh access; otherwise the user pastes the source text. |
 | `camunda-process-mgmt` | `portable-with-adapter` | [`portability.json`](skills/camunda-process-mgmt/portability.json) | Hosts map c8ctl deployment and mutations to terminal and credentials. Live operations require an authorized Camunda 8.8+ cluster and explicit profile handling. |
 | `camunda-process-test` | `portable-with-adapter` | [`portability.json`](skills/camunda-process-test/portability.json) | Hosts map Java, Maven, Docker, source editing, and reports. Tests require CPT 8.8+, Java 21+, Maven, and Docker; `.test.json` instructions require 8.9+. |
 
@@ -97,13 +99,15 @@ Not every operation needs a cluster. Reading or editing `SKILL.md`, BPMN/XML, DM
 
 ### GitHub Copilot CLI
 
-Prerequisites are a supported GitHub Copilot CLI installation and GitHub authentication. Workflows that use c8ctl require Node.js 22.18.0+; workflows that touch a Camunda cluster additionally require either a local cluster or an already configured remote profile. Install Copilot CLI using the [GitHub installation instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli), then register and install this plugin:
+Prerequisites are a supported GitHub Copilot CLI installation and GitHub authentication. Workflows that use c8ctl require Node.js 22.18.0+; workflows that touch a Camunda cluster additionally require either a local cluster or an already configured remote profile. Install Copilot CLI using the [GitHub installation instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli). Direct repository installs are deprecated, so register this repository's marketplace and install the plugin:
 
 ```bash
 copilot plugin marketplace add camunda/skills
-copilot plugin install camunda-skills@camunda
+copilot plugin install camunda-skills@camunda-skills
 copilot plugin list
 ```
+
+The marketplace is registered as `camunda-skills`, matching the Claude Code marketplace name. If you registered it earlier as `camunda`, run `copilot plugin uninstall camunda-skills@camunda` and `copilot plugin marketplace remove camunda`, then run the commands above.
 
 Start Copilot from the project directory with `copilot`. In the session, run `/plugin list` to verify the plugin, then invoke `camunda-bpmn` in your prompt. For a small useful example:
 
@@ -130,6 +134,20 @@ claude --plugin-dir .
 # or, while developing this repository:
 make try
 ```
+
+### Pinning a version
+
+The skills ship as one semantically versioned bundle. Each release is published as a Git tag `v<x.y.z>` and a matching [GitHub Release](https://github.com/camunda/skills/releases) — pin to a tag for a stable deployment instead of tracking `main`.
+
+```bash
+# Clone-based installs (Claude --plugin-dir, manual copy): check out a release tag.
+git clone https://github.com/camunda/skills && cd skills
+git checkout v1.0.0
+```
+
+For GitHub CLI, pin one skill by appending the tag to its name (for example, `gh skill install camunda/skills camunda-bpmn@v<x.y.z>`) or with `--pin v<x.y.z>`; pin all skills with `gh skill install camunda/skills --all --pin v<x.y.z>`. Other installers may accept a repository Git ref; otherwise install from a clone checked out at the tag. Marketplace installs that track a branch follow `main` — pin via a tagged clone when you need a fixed version.
+
+Every release's notes carry a **Compatibility** section with the declared minimum versions for the skills bundle, c8ctl, and Camunda. Run `make compat-matrix` to print the current declared floors from the checkout. Per-skill dependency envelopes live in each skill's `portability.json` under `requires`.
 
 ### Generic installers and manual installation
 

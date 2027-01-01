@@ -106,7 +106,7 @@ Reports:
 
 - Source BPMN: `./ai-agent-chat-with-tools.bpmn`
 - Deterministic CPT scenarios: `./test/src/test/resources/test-cases/ai-agent-chat-with-tools.test.json`
-- Managed point-integration tests: `./test/src/test/java/io/camunda/tests/LiveConnectorIntegrationTest.java`
+- Managed point-integration tests: `./test/src/test/java/io/camunda/tests/ConnectorContractTest.java`
 - Live point-integration Test Studio scenarios: `./ai-agent-chat-with-tools.integration.test.json`
 - Automated process-integration scenarios: `./ai-agent-chat-with-tools.test.json`
 - Solution prerequisites and test details: `./README.md`
