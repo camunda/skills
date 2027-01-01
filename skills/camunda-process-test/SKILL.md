@@ -52,7 +52,7 @@ Find the BPMN under test in priority order:
 
 Skip `target/`, `node_modules/`, `.git/`, `build/`. If multiple files match, list them and ask which to target.
 
-Check `pom.xml` (or `test/pom.xml`) for `camunda-process-test-spring`. If missing, go to step 2.
+Check `pom.xml` (or `test/pom.xml`) for `camunda-process-test-spring`. If missing, go to step 2. If present, compare it with the latest patch ([setup.md § Version check](references/setup.md#version-check)) and mention it if the project is behind; do not block on it.
 
 If scenarios already exist, run a drift check before editing tests:
 
@@ -108,47 +108,31 @@ When the run exits — pass or fail — proceed straight to step 6 and open the 
 
 ### 6. Coverage check — exit gate (100% loop)
 
-CPT emits a coverage report at `target/coverage-report/report.html` (per-process HTML; the page embeds the full coverage dataset in a `window.COVERAGE_DATA` JSON literal). Parse it:
+CPT writes `target/coverage-report/report.json`, aggregated over all suites, next to `report.html`. Read the JSON and diff it against the BPMN:
 
 ```bash
-python3 - <<'PY'
-import re, json
-html = open("target/coverage-report/report.html").read()
-# Balanced-brace extraction. Walk character by character, but track string
-# state so braces inside JSON strings (e.g. inside a description) don't
-# unbalance the counter.
-m = re.search(r"window\.COVERAGE_DATA\s*=\s*", html)
-start = html.index("{", m.end())
-depth = 0; in_str = False; esc = False; end = start
-for k, ch in enumerate(html[start:], start):
-    if in_str:
-        if esc: esc = False
-        elif ch == "\\": esc = True
-        elif ch == '"': in_str = False
-    else:
-        if ch == '"': in_str = True
-        elif ch == "{": depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                end = k + 1
-                break
-data = json.loads(html[start:end])
-el = set(); flows = set(); total = None
-for s in data["suites"]:
-    for r in s["runs"]:
-        for c in r["coverages"]:
-            el.update(c.get("completedElements", []))
-            flows.update(c.get("takenSequenceFlows", []))
-            total = c.get("totalElementCount", total)
-covered = len(el) + len(flows)
-print(f"coverage={covered}/{total}={100*covered/total:.2f}%")
-print("covered_elements:", sorted(el))
-print("covered_flows:", sorted(flows))
+python3 - <bpmn-path> <<'PY'
+import json, sys
+import xml.etree.ElementTree as ET
+report = json.load(open("target/coverage-report/report.json"))
+# 8.10+ keys first, then the 8.8/8.9 names
+coverages = report.get("processCoverages", report.get("coverages", []))
+models = report.get("processModels", report.get("models", []))
+hit = {c["processDefinitionId"]: {*c["completedElements"], *c["takenSequenceFlows"]} for c in coverages}
+total = {m["processDefinitionId"]: m["totalElementCount"] for m in models}
+BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
+kinds = ("event", "task", "gateway", "subprocess", "transaction", "callactivity", "sequenceflow")
+for process in ET.parse(sys.argv[1]).getroot().iterfind(BPMN + "process"):
+    pid = process.get("id")
+    ids = {e.get("id") for e in process.iter() if e.tag.startswith(BPMN) and e.tag.lower().endswith(kinds)}
+    covered = hit.get(pid, set())
+    print(f"{pid}: {len(covered)}/{total.get(pid, len(ids))} covered; uncovered: {sorted(ids - covered)}")
 PY
 ```
 
-Diff against the BPMN element + sequenceFlow id list (`grep -oE 'id="[A-Za-z0-9_]+"' <bpmn>`, exclude `_di`, `BPMNDiagram`, `BPMNPlane`, `Definitions_`, `ErrorDef_`, `TimerDef_`, `Signal_`, `Message_`).
+The `uncovered` ids are the gaps to close. If the project sets `coverage.reportDirectory`, adjust the path.
+
+**Terminated elements *(8.10+)*:** the report counts only elements that completed; 8.8/8.9 count every element entered. An error end event, or an escalation end event caught by an interrupting boundary, never completes, so on 8.10+ its id stays uncovered. Accept that gap when a scenario asserts the element `IS_TERMINATED` (caught) or `IS_ACTIVE` (uncaught), and list it in the final reply.
 
 **Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** The agent already verifies coverage from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply so they can open it themselves. In an interactive local session you may additionally offer to open it on their behalf (`open` on macOS, `xdg-open` on Linux, `start` on Windows) — do not run that unprompted in a sandboxed / remote environment where it has no effect.
 
@@ -166,13 +150,13 @@ Hard blockers that terminate the loop:
 - An uncovered element is dead code (no inbound flow, or its inbound condition is unsatisfiable) — flag as a BPMN defect, point at camunda-bpmn, stop.
 - Test infrastructure failure repeats (Docker down, deploy parse error) — stop and route to [references/troubleshooting.md](references/troubleshooting.md).
 
-Do not declare the suite done while ids remain uncovered and no hard blocker applies.
+Do not declare the suite done while ids remain uncovered, unless a hard blocker or the terminated-element exception above applies.
 
 > **Note**: in early 8.9 SNAPSHOT releases the report generator may throw `IllegalStateException: Report resources not found` and skip the HTML output. Tests still pass. Walk the BPMN against scenarios from source to confirm coverage in that case.
 
 ### 7. Verify no redundancy slipped through
 
-Set-cover planning in step 3 should produce a non-redundant suite by construction. Verify with a leave-one-out check against the runtime coverage data: for each scenario, compute the union of all *other* scenarios' covered ids; if removing the scenario loses zero ids, it is redundant and the planner has a bug — fix the planner, then drop the scenario.
+Set-cover planning in step 3 should produce a non-redundant suite by construction. Verify with a leave-one-out check against the runtime coverage data: for each scenario, compute the union of all *other* scenarios' covered ids (per-run data is in `suites[].runs[]` of `report.json` on 8.10+, and in `runs[]` of `target/coverage-report/<test class>/report.json` on 8.8/8.9); if removing the scenario loses zero ids, it is redundant and the planner has a bug — fix the planner, then drop the scenario.
 
 Also flag (cheap, do unconditionally):
 

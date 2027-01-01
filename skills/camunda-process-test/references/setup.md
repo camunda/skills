@@ -63,9 +63,31 @@ an 8.8 project, pin a compatible 8.8.x release and use the Java fallback tests d
 Use 8.9+ for the instruction-based `.test.json` format (`CREATE_PROCESS_INSTANCE`, `COMPLETE_JOB`, …).
 Java fallback-only suites can use a compatible 8.8.x release.
 
-### Spring Boot 4.x pin (CPT 8.9.x only)
+### Version check
 
-CPT 8.9.x ships against Spring Boot 4.x. If the project already imports `spring-boot-dependencies` (e.g. via a parent BOM), pin the version explicitly or omit the BOM:
+GA releases are on Maven Central, so no `<repositories>` block is needed. Do not use the metadata on `artifacts.camunda.com/artifactory/public`: it lists only SNAPSHOT builds. Latest patch of a minor (here 8.9):
+
+```bash
+curl -s https://repo1.maven.org/maven2/io/camunda/camunda-process-test-spring/maven-metadata.xml \
+  | grep -Eo '<version>8\.9\.[0-9]+</version>' | sed -E 's/<[^>]+>//g' | sort -V | tail -1
+```
+
+### Connectors image version
+
+Each CPT release defaults to a fixed, published connectors bundle, often an older patch than Camunda itself (CPT 8.9.33 uses bundle 8.9.25). Keep the default. If you must override `camunda.process-test.connectors-docker-image-version`, use a tag that exists on Docker Hub, not `camunda.version`.
+
+### Spring Boot 4.x pin (CPT 8.9+)
+
+CPT 8.9+ ships against Spring Boot 4.x. If the project already imports `spring-boot-dependencies` (e.g. via a parent BOM), pin the version that matches the CPT release, or omit the BOM:
+
+| CPT | Spring Boot | Spring Framework |
+|-----|-------------|------------------|
+| 8.9.0 | 4.0.5 | 7.0.6 |
+| 8.9.8 | 4.0.6 | 7.0.7 |
+| 8.9.33 | 4.0.11 | 7.0.12 |
+| 8.10.16 | 4.1.4 | 7.0.12 |
+
+For other releases, read the Spring Boot version in the `camunda-process-test-spring` POM on Maven Central.
 
 ```xml
 <properties>
@@ -73,7 +95,9 @@ CPT 8.9.x ships against Spring Boot 4.x. If the project already imports `spring-
 </properties>
 ```
 
-The mismatch surfaces as `NoClassDefFoundError` on `AdditionalPathsMapper` or `HealthEndpointConfiguration` when the Spring `ApplicationContext` starts — it looks like a code problem but is purely a dependency-resolution issue. CPT 8.8.x ran against Spring Boot 3.x; do not carry a 3.x pin forward when upgrading.
+With CPT 8.9.33, the Spring Boot 4.0.11 BOM also downgrades `httpclient5` to 5.5.2, but the Camunda client needs 5.6.6. With `spring-boot-starter-parent`, set `<httpclient5.version>5.6.6</httpclient5.version>`.
+
+A Spring Boot mismatch surfaces as `NoClassDefFoundError` on `AdditionalPathsMapper` or `HealthEndpointConfiguration` when the Spring `ApplicationContext` starts — it looks like a code problem but is purely a dependency-resolution issue. CPT 8.8.x ran against Spring Boot 3.x; do not carry a 3.x pin forward when upgrading.
 
 ## Scaffold layout
 
