@@ -252,4 +252,5 @@ These workflows are complementary: evaluate gaps first, implement new scenarios,
 - [troubleshooting.md](references/troubleshooting.md) — failure diagnosis table (test problem vs. process problem)
 - [run-and-diagnose.md](references/run-and-diagnose.md) — test-run execution loop and failure-batch repair strategy
 - [evaluation.md](references/evaluation.md) — coverage-gap assessment and recommendation workflow
-- [ci.md](references/ci.md) — CI pipeline patterns for CPT execution and test-report publishing
+- [ci.md](references/ci.md) — CI pipeline patterns for CPT execution and test-report publishing; opt-in gates for live tests
+- [canonical-sources.md](references/canonical-sources.md) — authoritative CPT sources for refreshing this skill
