@@ -1,7 +1,13 @@
 {
   "name": "camunda-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official Camunda skills for AI-assisted Camunda 8 development",
   "license": "Apache-2.0",
-  "keywords": ["camunda", "bpmn", "zeebe", "process-automation", "ai-skills"]
+  "keywords": [
+    "camunda",
+    "bpmn",
+    "zeebe",
+    "process-automation",
+    "ai-skills"
+  ]
 }

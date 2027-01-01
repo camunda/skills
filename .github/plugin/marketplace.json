@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Official Camunda 8 skills for GitHub Copilot CLI and other compatible agents.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "camunda-skills",
       "description": "Official Camunda 8 development skills for AI coding agents.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./"
     }
   ]
