@@ -174,7 +174,7 @@ PY
 
 The `uncovered` ids of a layer are the gaps to close for its coverage goal. If the project sets `coverage.reportDirectory`, adjust the path.
 
-**Terminated elements *(8.10+)*:** the report counts only elements that completed; 8.8/8.9 count every element entered. An error or escalation throw (end or intermediate event) caught by an interrupting boundary or event subprocess never completes, so on 8.10+ its id stays uncovered. The same applies to an enclosing subprocess, or a call activity, when every path through it ends in such a throw; a subprocess with any normal completion path must still complete in a scenario. Accept these gaps only when a scenario asserts each element `IS_TERMINATED` (caught) or `IS_ACTIVE` (uncaught), and list them in the final reply.
+**Terminated elements *(8.10+)*:** an element ended by a caught or uncaught error or escalation throw can stay uncovered. Accept that gap only under the conditions in [coverage-strategy.md](references/coverage-strategy.md#hard-to-reach-shapes), and list it in the final reply.
 
 **Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** The agent already verifies coverage from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply so they can open it themselves. In an interactive local session you may additionally offer to open it on their behalf (`open` on macOS, `xdg-open` on Linux, `start` on Windows) — do not run that unprompted in a sandboxed / remote environment where it has no effect.
 
@@ -193,8 +193,6 @@ Hard blockers that terminate the loop:
 - Test infrastructure failure repeats (Docker down, deploy parse error) — stop and route to [references/troubleshooting.md](references/troubleshooting.md).
 
 Do not report a selected coverage goal as met while IDs remain uncovered, unless a hard blocker or the terminated-element exception above applies.
-
-> **Note**: in early 8.9 SNAPSHOT releases the report generator may throw `IllegalStateException: Report resources not found` and skip the HTML output. Tests still pass. Walk the BPMN against scenarios from source to confirm coverage in that case.
 
 Classify coverage runs by process and layer before evaluating gates. Calculate each per-layer gate documented in the test specification only from runs assigned to that layer; never let integration runs fill gaps in deterministic process coverage. Retain the distinction in the machine-readable report. A combined union across selected layers may be shown for presentation, but is not a gate. When full deterministic coverage is a selected goal, include a regression check where deterministic runs cover 3/5 IDs and integration runs cover the other 2/5: combined coverage is 5/5, but the deterministic gate remains unmet.
 
