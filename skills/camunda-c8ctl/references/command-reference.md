@@ -76,13 +76,13 @@ Brief descriptions only. Use `c8ctl help <verb>` for resource-specific flags.
 | Verb | Common usage |
 |------|--------------|
 | `get topology` | Cluster heartbeat: brokers, partitions, replication factor, version |
-| `list pd` | Deployed process definitions |
+| `list pd` | Deployed process definitions. *(c8ctl 5.0+)* latest version only by default; `--allVersions` shows all |
 | `list pi` | Running process instances |
 | `list ut` | User tasks |
-| `list inc` | Incidents |
-| `list jobs` | Jobs (filter by `--type`, `--state`) |
+| `list inc` | Incidents. *(c8ctl 5.0+)* active only by default; `--state=any` shows all |
+| `list jobs` | Jobs (filter by `--type`, `--state`). *(c8ctl 5.0+)* open states only by default; `--state=any` shows all (an error before 5.0) |
 | `list profiles` / `plugins` / `users` / `roles` / `groups` / `tenants` | Configuration resources |
-| `search pd` / `pi` / `ut` / `inc` / `jobs` / `variables` | Search with wildcard and case-insensitive filters |
+| `search pd` / `pi` / `ut` / `inc` / `jobs` / `variables` | Search with wildcard and case-insensitive filters (older versions ignore these on `list`). *(c8ctl 5.0+)* deprecated except `search variables`; still works with a stderr notice |
 | `get pi <key> [--variables]` | Inspect one instance |
 | `get inc <key>` | Inspect one incident |
 | `get pd <key> [--xml]` | Inspect one process definition (use `--xml` to dump the BPMN) |
@@ -146,7 +146,7 @@ Profile creation (`add profile`) and plugin management (`load/unload/upgrade/syn
 For programmatic consumption, request JSON per invocation with the `--json` flag and combine with `--fields` for stable structured output:
 
 ```bash
-c8ctl list pd --json --fields=key,bpmnProcessId,version,name
+c8ctl list pd --json --fields="Key,Process ID,Version,Name"
 c8ctl get pi 2251799813685249 --variables --json --fields=key,state,variables
 ```
 

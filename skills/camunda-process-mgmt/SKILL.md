@@ -89,7 +89,7 @@ c8ctl list pd
 c8ctl search pd --iname="MyProcess"
 ```
 
-Each deployment creates a new version of any resource it contains. Use `c8ctl list pd --fields Key,Name,Version` to see versions.
+Each deployment creates a new version of any resource it contains. Use `c8ctl list pd --fields Key,Name,Version` to see versions. *(c8ctl 5.0+)* `list pd` shows only the latest version of each definition by default; add `--allVersions` to see every version.
 
 ### Starting Process Instances
 
@@ -155,10 +155,10 @@ List active instances:
 c8ctl list pi
 ```
 
-Search by process name (`i` prefix means case-insensitive substring match):
+Filter by process ID (the BPMN process `id`, exact match):
 
 ```bash
-c8ctl search pi --iprocessDefinitionName="MyProcess"
+c8ctl list pi --id=<bpmnProcessId>
 ```
 
 Get instance details with variables:
@@ -199,8 +199,10 @@ List active incidents:
 
 ```bash
 c8ctl list inc
-c8ctl search inc --state=ACTIVE
+c8ctl list inc --state=ACTIVE
 ```
+
+*(c8ctl 5.0+)* `list inc` returns only active incidents by default; pass `--state=any` to include resolved ones.
 
 Filter by error message:
 
@@ -208,12 +210,14 @@ Filter by error message:
 c8ctl search inc --ierrorMessage="Connection refused"
 ```
 
+Keep `search` for case-insensitive and wildcard filters (`--iname`, `--ierrorMessage`, …): older c8ctl versions ignore them on `list`. From c8ctl 5.0, `search pi|pd|ut|inc|jobs` still works but prints a deprecation notice on stderr (`search variables` is not deprecated).
+
 **Debug workflow** when a process has an incident:
 
 1. **Find the incident** and read the error type + message:
 
    ```bash
-   c8ctl search inc --state=ACTIVE
+   c8ctl list inc --state=ACTIVE
    ```
 
 2. **Inspect the instance variables** at the failure point:
@@ -277,7 +281,7 @@ Use this lightweight loop for ongoing process health checks:
 1. **Scan active incidents** — the command returns a flat JSON list; group or filter by `errorType` / `elementId` in your tooling or shell:
 
    ```bash
-   c8ctl search inc --state=ACTIVE --json --fields=key,errorType,errorMessage,elementId,processInstanceKey
+   c8ctl list inc --state=ACTIVE --json --fields=key,errorType,errorMessage,elementId,processInstanceKey
    ```
 
 2. **Measure whether incidents are recurring** by inspecting the flat list for repeated `elementId` + similar `errorMessage` values across multiple instances. Recurrence signals a process/model/worker defect, not a one-off runtime glitch.
@@ -298,8 +302,13 @@ For SLA and throughput trends (not just incident triage), pair this runbook with
 Pass `--json` per call, optionally narrowed with `--fields`. Don't toggle session-wide output mode — see **camunda-c8ctl** for the why.
 
 ```bash
-c8ctl list pi --json --fields=key,state,bpmnProcessId
-c8ctl list pd --json --fields=key,bpmnProcessId,version
+c8ctl list pi --json --fields="Key,State,Process ID"
+c8ctl list pd --json --fields="Key,Process ID,Version"
+```
+
+`--fields` matches the output keys (the column headers, case-insensitive), not API field names: `bpmnProcessId` selects nothing. Quote `"Process ID"` so it works on every c8ctl version.
+
+```bash
 c8ctl get inc <key> --json
 ```
 
@@ -309,6 +318,6 @@ c8ctl get inc <key> --json
 
 **Process won't start** — Verify the process ID matches a deployed definition (`c8ctl list pd`). Check required input variables.
 
-**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` and confirm a worker process is running for the matching task type.
+**Instance hangs at a service task** — No worker is registered for that task type, the worker crashed, or the job timed out beyond max retries. Check `c8ctl list jobs --processInstanceKey=<key>` (*(c8ctl 5.0+)* add `--state=any`: `list jobs` shows only open jobs by default, which hides timed-out or failed jobs; before 5.0 `--state=any` is an error) and confirm a worker process is running for the matching task type.
 
 **Repeated identical incidents** — You're resolving without fixing. Read the error message every time; if it doesn't change, the root cause hasn't been addressed.
