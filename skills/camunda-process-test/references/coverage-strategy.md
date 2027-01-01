@@ -151,7 +151,7 @@ Cross-links: **camunda-ai-agents** for the BPMN shape and tool-modelling rules; 
 ## Hard-to-reach shapes
 
 - **Message start event**: `CREATE_PROCESS_INSTANCE` fails with `409 INVALID_STATE` when the process has no none start event. Start it with `PUBLISH_MESSAGE` or `CORRELATE_MESSAGE`.
-- **Error thrown inside an event subprocess**: it does not reach an error boundary on the subprocess that hosts the event subprocess; it raises an `UNHANDLED_ERROR_EVENT` incident. If that boundary has no other source, its path is a BPMN defect, not a test gap.
+- **Error thrown inside an interrupting event subprocess**: the host scope is already interrupted, so it does not reach an error boundary on the host; with no other eligible handler it raises an `UNHANDLED_ERROR_EVENT` incident. If that boundary has no other source, its path is a BPMN defect, not a test gap. A non-interrupting event subprocess leaves the host active, so the host's boundary can catch it.
 - **Compensation**: reachable. The compensation throw event activates the handler, which then needs its own `COMPLETE_JOB`.
 
 ## Anti-patterns
