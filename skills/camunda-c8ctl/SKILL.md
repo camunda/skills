@@ -213,7 +213,7 @@ Quick tour (examples omit `--profile=<name>` for brevity — pass it explicitly 
 c8ctl get topology
 c8ctl list pd                                  # deployed process definitions
 c8ctl list pi                                  # running process instances
-c8ctl search inc --state=ACTIVE                # active incidents
+c8ctl list inc --state=ACTIVE                  # active incidents
 
 # Develop / deploy
 c8ctl deploy ./process.bpmn                    # deploy a single resource
@@ -238,7 +238,7 @@ For AI-driven and scripted use, request JSON per command and combine with `--fie
 
 ```bash
 # Per-command JSON (deterministic, does not mutate session state)
-c8ctl list pd --json --fields=key,bpmnProcessId,version,name
+c8ctl list pd --json --fields="Key,Process ID,Version,Name"
 
 # Preview an API request without executing it
 c8ctl deploy ./process.bpmn --dry-run
