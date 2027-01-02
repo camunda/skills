@@ -22,7 +22,7 @@ Create the point-integration scenarios needed to prove the guarantees in the
 test plan. Do not require one scenario per connector/tool unless that is the
 chosen goal:
 
-1. Start immediately before the integration element.
+1. Start immediately before the integration element, with [captured input that the full process really produces](coverage-strategy.md#segments-that-start-mid-process).
 2. Stop at the earliest useful assertion boundary after it.
 3. Assert the intended element completed.
 4. If the plan requires proving that unrelated tools did not activate, first
@@ -73,4 +73,4 @@ Print the absolute path of the HTML report after every run, passing or failing. 
 
 ## Live extension points
 
-Document optional commands or Maven profiles for live endpoints, authenticated dependencies, or real models. Keep these profiles outside the default lifecycle so `mvn test` remains repeatable, offline, and credential-free.
+Document optional commands or Maven profiles for live endpoints, authenticated dependencies, or real models. Keep these profiles outside the default lifecycle so `mvn test` remains repeatable, offline, and credential-free. For timeouts and assertion order, see [authoring.md § Agentic integration tests](authoring.md#agentic-integration-tests).

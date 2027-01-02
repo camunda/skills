@@ -120,6 +120,32 @@ If a layer's runtime coverage misses its selected goal, treat the gap as a **pre
 
 Treat misses as planner bugs, not just gaps to patch. Add the missing candidates to chosen, but also fix the prediction rule so the next BPMN does not hit the same miss.
 
+## Segments that start mid-process
+
+`startBeforeElement("<elementId>")` (Java, 8.8+) or `startInstructions` ([JSON](authoring.md#create_process_instance), 8.9+) starts an instance at a chosen element. Upstream elements never run, so the test must supply their variables. That creates two blind spots:
+
+- **Invented data hides format bugs.** A clean, hand-written agent report passes where the real one, with prose around its JSON, breaks parsing.
+- **Injected data hides a missing producer.** The segment passes even if no upstream element ever sets the variable. In the full process it is `null`.
+
+For each such segment:
+
+1. **Snapshot, don't invent.** Capture the variables from a full run while the start element is active, and commit them as a fixture. In a CPT test, capture before the test ends, because CPT deletes the data afterwards. Use full values; variable searches truncate long ones by default:
+
+   ```java
+   client.newVariableSearchRequest()
+       .filter(f -> f.processInstanceKey(instance.getProcessInstanceKey()))
+       .withFullValues()
+       .send().join().items(); // getName(), getValue() (JSON), getScopeKey()
+   ```
+
+   Inject only variables visible at the start element, not another element's local ones. Remove secrets and personal data, but keep the shape: surrounding prose, fences, nulls, and types. The run that produces the snapshot may be an opt-in live run; the segment test that replays it stays offline.
+2. **Name the producer.** For each injected variable, find the start variable, output mapping, or job result that sets it on every path to the start element. If there is none, fix the process, not the test.
+3. **Prove the wiring once.** Keep one full-path test with mocked workers that crosses the producer and the consumer, or assert the producer's output mapping directly. Mock the raw worker result (`agent`), not the mapped variable.
+
+If no real run is available yet, mark the fixture as assumed under "Open decisions" in the test plan.
+
+Checklist per injected variable: **taken from a real run? produced upstream in the full path?**
+
 ## Ad-hoc subprocess and tool activation
 
 Inner activities of an `<bpmn:adHocSubProcess>` have **no inbound sequence flow** — they are activated dynamically, either declaratively (internal mode, via `activeElementsCollection`) or programmatically (job-worker mode, via the worker's `activateElements` result). A static walker treats them as dead code and drops them from coverage. They are not dead code: the AHSP itself is the entry point, and each inner activity must show up in the segment plan.

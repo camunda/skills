@@ -2,6 +2,25 @@
 
 Diagnose `mvn test` failures. For a Node.js layout, run it from `test/` with `NODE_RESOURCE_DIR` set as described in [setup.md](setup.md). Each row classifies the failure as a **test problem** (fix the scenario) or a **process problem** (fix the BPMN, DMN, form, or worker). Confusing the two costs hours.
 
+## Verify before calling it a product defect
+
+When agent or connector output is missing or `null`, do not report a connector or engine defect, or work around one, until you have:
+
+1. **Read the contract.** Check the connector's docs page and its element template (`c8ctl element-template get <id>`) for the field name, the result variable, and the documented behavior on failure. Use **camunda-docs** to find the page.
+2. **Looked for counter-evidence.** An existing passing test that asserts the same field on the same connector type disproves "the connector never returns it".
+3. **Inspected the raw result.** Compare the whole result variable with the mapped one. For an AI agent, `responseText` without `responseJson` means the text could not be parsed.
+4. **Reproduced it** in a minimal segment test with captured input.
+
+Exhaust the usual causes first:
+
+| Cause | Sign |
+|---|---|
+| Prompt or format | `responseText` has prose around the JSON, so `parseJson` omits `responseJson` |
+| Wiring gap | No upstream element produces the variable ([producer check](coverage-strategy.md#segments-that-start-mid-process)) |
+| FEEL access | Wrong path or result variable name; a missing field gives `null`, not an error |
+
+Until then, call the cause unverified in code comments, test plans, and reports. If a defect remains, report it with the reproduction and the exact versions.
+
 ## Quick triage
 
 | Failure | Likely root cause | Class | Fix |
@@ -17,6 +36,7 @@ Diagnose `mvn test` failures. For a Node.js layout, run it from `test/` with `NO
 | Test times out on a user task | No `COMPLETE_USER_TASK` instruction | Test | Add `COMPLETE_USER_TASK`. |
 | Test hangs on `<bpmn:adHocSubProcess>` with no incident | `COMPLETE_JOB` does not handle the worker contract of a job-worker-mode AHSP (has a `<zeebe:taskDefinition>`) — the worker must return a result picking elements to activate | Test | Switch to the `COMPLETE_JOB_AD_HOC_SUB_PROCESS` JSON instruction or `context.completeJobOfAdHocSubProcess(...)` (Java). For internal-mode AHSP (no `<zeebe:taskDefinition>`), drive routing through `activeElementsCollection` input variables instead — there is no outer job. |
 | Wrong end event reached | Variable name or value drives the wrong branch | **Investigate** | Read the FEEL condition on the gateway and the `CREATE_PROCESS_INSTANCE` variables. Either the variable name in the test is wrong **or** the FEEL in the BPMN uses the wrong identifier. |
+| `CONDITION_ERROR` incident on a gateway, or a wait downstream of an agent times out | The routing variable is `null` or unexpected | **Investigate** | Assert the variable first ([authoring.md § Agentic integration tests](authoring.md#agentic-integration-tests)), then follow the section above. Do not add a default flow to a business outcome to silence it. |
 | `THROW_BPMN_ERROR_FROM_JOB` doesn't trigger boundary | `errorCode` mismatch between the instruction and `<bpmn:error errorCode="…">` | Test or process | Compare the two strings exactly. Whichever is the typo wins. |
 | `IS_COMPLETED` on process fails, an element is `IS_ACTIVE` | A waiting element has no instruction telling it to proceed | Test | Add `COMPLETE_JOB` / `COMPLETE_USER_TASK` / `THROW_BPMN_ERROR_FROM_JOB` for the active element. |
 | `ClientStatusException INVALID_ARGUMENT` on deploy mentioning "must appear before" / `cvc-complex-type` | BPMN file violates BPMN20 XSD element ordering | Process | Out of scope here — run `c8ctl bpmn lint` and fix the BPMN (camunda-bpmn). |
