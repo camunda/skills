@@ -6,6 +6,8 @@
 # - SKILL ?= is empty by default; `make <target> SKILL=<name>` filters to one skill
 
 SKILL ?=
+# How to invoke waza. CI installs it only as an azd extension: WAZA="azd waza".
+WAZA ?= waza
 TARGET ?=
 # Comparison arm. Always passed as `-T arm=$(ARM)` so the value shows up
 # in Inspect's TASK ARGS column for every run (not just non-default ones).
@@ -40,7 +42,7 @@ help:
 	@echo "General:"
 	@echo "  help                 Show this help."
 	@echo "  try                  Launch an interactive Claude Code session with this repo's skills loaded (no install)."
-	@echo "  lint                 Run waza check across all skills (or one if SKILL=<name> is set)."
+	@echo "  lint                 Run waza check and the SKILL.md token limit on all skills (or one if SKILL=<name> is set)."
 	@echo "  compatibility-check  Validate portability metadata and run deterministic smoke adapters."
 	@echo "  version-check        Assert every plugin manifest carries the same bundle version."
 	@echo "  compat-matrix        Print the tested compatibility triple (skills <-> c8ctl <-> Camunda)."
@@ -85,14 +87,25 @@ try:
 
 .PHONY: lint
 lint:
-	@command -v waza >/dev/null 2>&1 || { \
-		echo "waza CLI not found on PATH. Install it from https://github.com/microsoft/waza"; \
+	@set -- $(WAZA); command -v "$$1" >/dev/null 2>&1 || { \
+		echo "$$1 CLI not found on PATH. Install it from https://github.com/microsoft/waza"; \
 		exit 2; \
 	}
 	@if [ -n "$(SKILL)" ]; then \
-		waza check $(SKILL); \
+		$(WAZA) check $(SKILL); \
 	else \
-		waza check; \
+		$(WAZA) check; \
+	fi
+	@# `waza check` reports a token overrun but exits 0, so enforce the limit here.
+	@# Limits come from .waza.yaml. Pass the SKILL.md files explicitly: without
+	@# paths, --strict also fails on references/. Build the paths from the skill
+	@# directories, not a SKILL.md glob, so a missing SKILL.md is an error.
+	@echo "=== SKILL.md token limit ==="
+	@if [ -n "$(SKILL)" ]; then \
+		$(WAZA) tokens check --strict "skills/$(SKILL)/SKILL.md"; \
+	else \
+		set --; for dir in skills/*/; do set -- "$$@" "$${dir}SKILL.md"; done; \
+		$(WAZA) tokens check --strict "$$@"; \
 	fi
 
 .PHONY: compatibility-check

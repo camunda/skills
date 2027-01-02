@@ -68,7 +68,7 @@ description: What this skill does. Third person, max 1024 chars. Front-load the 
 Key rules:
 
 - **Name must match directory name** (e.g., `camunda-bpmn` in `skills/camunda-bpmn/`)
-- **Body under ~5000 words** — move detailed catalogs to `references/`
+- **`SKILL.md` at most 5,000 tokens** (the limit in `.waza.yaml`; `make lint` and CI fail above it) — move detailed catalogs to `references/`
 - **References one level deep** — no chains (SKILL.md → ref1.md → ref2.md)
 - **Cross-reference other skills** by name only — link to the skill (e.g. **camunda-c8ctl**), not into its `references/<file>.md`, and not to a named section of its `SKILL.md` (`§ "Safety: …"`). The target skill is the entry point; let it route the agent to the right reference. Make sure that target skill's own references list mentions the topic so it can be found after navigating in. **Do not inline-restate the target skill's rules or procedural details** in your cross-reference bullet — keep cross-ref bullets to a one-line topical pointer (`**camunda-X**: Use for …`). Deep-linking within your own skill's `references/` is fine — the constraint is cross-skill.
 - **Tooling routes through c8ctl** (e.g., `c8ctl bpmn lint`, `c8ctl element-template apply`, `c8ctl feel evaluate`) — c8ctl is the programmatic API for these skills. If you find yourself reaching for a custom script, first check whether a c8ctl subcommand or plugin already does it; if not, prefer adding one upstream over baking shell glue into the skill.
@@ -91,10 +91,10 @@ Keep SKILL.md lean. If a section exceeds ~500 words of reference material, move 
 ```bash
 make lint SKILL=camunda-feel        # check one skill (use after editing it)
 make lint                           # check all skills
-waza check <skill>                  # equivalent direct invocation
+make lint WAZA="azd waza"           # waza installed only as an azd extension (as in CI)
 ```
 
-`waza check` covers: agentskills.io spec compliance (description length, required sections), token budget (per `.waza.yaml`), link health, frontmatter quality advisories. Returns non-zero on hard violations; warnings are advisory.
+`waza check` covers: agentskills.io spec compliance (description length, required sections), token budget (per `.waza.yaml`), link health, frontmatter quality advisories. It reports a token overrun but still exits 0, so `make lint` also runs `waza tokens check --strict` on each `SKILL.md`. That fails, naming the file, its token count, and the limit, when one is over its limit in `.waza.yaml`; exactly at the limit passes.
 
 `waza` ships as an Azure Developer CLI (`azd`) extension, not a standalone binary. One-time install:
 
@@ -105,7 +105,7 @@ azd ext source add -n waza -t url -l https://raw.githubusercontent.com/microsoft
 azd ext install microsoft.azd.waza
 ```
 
-After install, the `azd waza` command is on PATH and `make lint` works. The Makefile's "Install it from https://github.com/microsoft/waza" message refers to this extension flow, not a direct binary download.
+After install, run `make lint WAZA="azd waza"`; plain `make lint` expects a `waza` binary on PATH. The Makefile's "Install it from https://github.com/microsoft/waza" message refers to this extension flow, not a direct binary download.
 
 ## Evals
 
