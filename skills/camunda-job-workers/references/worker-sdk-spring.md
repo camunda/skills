@@ -44,9 +44,8 @@ class OrderWorker {
 camunda:
   client:
     mode: self-managed            # or saas, depending on cluster
-    zeebe:
-      grpc-address: ${CAMUNDA_GRPC_ADDRESS}
-      rest-address: ${CAMUNDA_REST_ADDRESS}
+    grpc-address: ${CAMUNDA_GRPC_ADDRESS}
+    rest-address: ${CAMUNDA_REST_ADDRESS}
 ```
 
 Run the app — the starter activates jobs of type `process-order` as soon as a process instance reaches a service task with `<zeebe:taskDefinition type="process-order"/>`.
@@ -65,7 +64,7 @@ Run the app — the starter activates jobs of type `process-order` as soon as a 
   pollInterval = 100,            // ms between polling requests when no jobs are streamed
   requestTimeout = 10_000,       // ms the activation request waits for the engine
   streamEnabled = true,          // long-lived stream for low-latency delivery
-  tenantIds = {"tenant-a"},      // restrict to specific tenants
+  tenantIds = {"tenant-a"},      // tenants to activate from, added to the configured defaults
   retryBackoff = 5_000,          // default ms back-off when failing without an explicit value
   enabled = true                 // toggle the worker without removing the annotation
 )
@@ -130,14 +129,14 @@ camunda:
       method: none              # none | basic | oidc
       client-id: ...
       client-secret: ...
-    zeebe:
-      grpc-address: http://localhost:26500
-      rest-address: http://localhost:8080
-    tenant-ids: [default]       # multi-tenancy
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8080
+    tenant-id: <default>        # tenant for commands, and for workers with no tenant-ids default
     worker:
       defaults:                 # apply to every @JobWorker unless overridden
         timeout: 30000
         max-jobs-active: 32
+        tenant-ids: [tenant-a]  # multi-tenancy; replaces the client-level tenant-id for workers
       override:                 # per-job-type overrides
         process-order:
           max-jobs-active: 8
@@ -166,4 +165,11 @@ The handler's `type` must match the BPMN element's `<zeebe:taskDefinition type="
 
 ## Multi-tenancy
 
-`tenantIds` on the annotation restricts which tenants the worker activates jobs from. Without it, the worker picks up jobs from every tenant the client is authorised against. Combine with `camunda.client.tenant-ids` for the global default.
+A worker activates jobs only from the tenants it is configured with, not from every tenant the client is authorised against:
+
+- `camunda.client.tenant-id` (singular) — the client's default tenant, `<default>` if unset. Workers use it when `worker.defaults.tenant-ids` is not set.
+- `camunda.client.worker.defaults.tenant-ids` (plural) — the tenants for all workers, used instead of `tenant-id`. Exception: a list of exactly `["<default>"]` counts as not set, so workers still use `tenant-id`.
+- `tenantIds` on the annotation — adds tenants to whichever of the two defaults applies; it does not narrow them.
+- `camunda.client.worker.override.<jobType>.tenant-ids` — replaces the whole list for one worker. Use this to restrict a worker to specific tenants, including to only `<default>` when `tenant-id` is another tenant.
+
+To activate jobs from all tenants assigned to the client in the engine, set `tenantFilter = TenantFilter.ASSIGNED` on the annotation *(8.9+)*; configured tenant IDs are then ignored.
