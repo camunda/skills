@@ -8,11 +8,12 @@ Diagnose `mvn test` failures. For a Node.js layout, run it from `test/` with `NO
 |---------|-------------------|-------|-----|
 | Spring context fails to start | Docker not running | Infra | Start Docker. Re-run. No code change. |
 | `Cannot connect to the Docker daemon at unix:///…/docker.sock` after `docker info` prints a Client section | Docker CLI installed but daemon stopped — exit code 0 from `docker info` is misleading because the client section alone returns success | Infra | Check daemon-up explicitly: `docker info --format '{{.ServerVersion}}'` returns a version string only when the daemon is reachable. Start the runtime (Docker Desktop / OrbStack / Rancher) and re-run. |
+| `NoSuchMethodError` on `HttpAsyncClientBuilder.disableContentCompression()` | Spring Boot BOM downgrades `httpclient5` below what the Camunda client needs | Infra | Set `httpclient5.version` — see [setup.md](setup.md#spring-boot-4x-pin-cpt-89). |
 | `processId not found` | Wrong process id in `processDefinitionSelector` | Test | Re-read `<bpmn:process id="…">` and update the scenario. |
 | `elementId not found` | Wrong element id in `elementSelector` / `jobSelector` / `userTaskSelector` | Test | Re-read the `id` attribute on the BPMN element. |
 | `FileNotFoundException` for BPMN / DMN / form on deploy | `classpath:` prefix in `@TestDeployment` | Test | Remove `classpath:` — CPT adds it internally. |
-| `FORM_NOT_FOUND` incident | `.form` file missing from `@TestDeployment` | Test | Add the form file (no `classpath:`). |
-| Test times out on a service task | No `COMPLETE_JOB` instruction for the task | Test | Add `COMPLETE_JOB` with the right `elementId`. |
+| `FORM_NOT_FOUND` incident, or `COMPLETE_USER_TASK` fails with `no user task is available` | `.form` file missing from `@TestDeployment` | Test | Add the form file (no `classpath:`). |
+| Test times out on a service task or send task | No `COMPLETE_JOB` instruction for the task (send tasks with a `<zeebe:taskDefinition>` do not auto-complete) | Test | Add `COMPLETE_JOB` with the right `elementId`. |
 | Test times out on a user task | No `COMPLETE_USER_TASK` instruction | Test | Add `COMPLETE_USER_TASK`. |
 | Test hangs on `<bpmn:adHocSubProcess>` with no incident | `COMPLETE_JOB` does not handle the worker contract of a job-worker-mode AHSP (has a `<zeebe:taskDefinition>`) — the worker must return a result picking elements to activate | Test | Switch to the `COMPLETE_JOB_AD_HOC_SUB_PROCESS` JSON instruction or `context.completeJobOfAdHocSubProcess(...)` (Java). For internal-mode AHSP (no `<zeebe:taskDefinition>`), drive routing through `activeElementsCollection` input variables instead — there is no outer job. |
 | Wrong end event reached | Variable name or value drives the wrong branch | **Investigate** | Read the FEEL condition on the gateway and the `CREATE_PROCESS_INSTANCE` variables. Either the variable name in the test is wrong **or** the FEEL in the BPMN uses the wrong identifier. |

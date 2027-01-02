@@ -79,7 +79,7 @@ Find the BPMN under test in priority order:
 
 Skip `target/`, `node_modules/`, `.git/`, `build/`. If multiple files match, list them and ask which to target.
 
-Check `pom.xml` (or `test/pom.xml`) for `camunda-process-test-spring`. If missing, go to step 3.
+Check `pom.xml` (or `test/pom.xml`) for `camunda-process-test-spring`. If missing, go to step 3. If present, compare it with the latest patch ([setup.md § Version check](references/setup.md#version-check)) and mention it if the project is behind; do not block on it.
 
 If scenarios already exist, run a drift check before editing tests:
 
@@ -137,51 +137,44 @@ When the run exits — pass or fail — proceed straight to step 7 and inspect t
 
 ### 7. Coverage check — compare with the plan
 
-CPT emits a coverage report at `target/coverage-report/report.html` (per-process HTML; the page embeds the full coverage dataset in a `window.COVERAGE_DATA` JSON literal). Parse it:
+CPT writes `target/coverage-report/report.json`, aggregated over all suites, next to `report.html`. Read the JSON and diff it against the BPMN:
 
 Classify runs by process and layer before evaluating gates. The union computed
-below is for combined presentation only; do not use it to evaluate an
-individual layer's gate.
+without class names is for combined presentation only; to evaluate an individual
+layer's gate, pass the fully qualified names of that layer's test classes.
 
 ```bash
-python3 - <<'PY'
-import re, json
-html = open("target/coverage-report/report.html").read()
-# Balanced-brace extraction. Walk character by character, but track string
-# state so braces inside JSON strings (e.g. inside a description) don't
-# unbalance the counter.
-m = re.search(r"window\.COVERAGE_DATA\s*=\s*", html)
-start = html.index("{", m.end())
-depth = 0; in_str = False; esc = False; end = start
-for k, ch in enumerate(html[start:], start):
-    if in_str:
-        if esc: esc = False
-        elif ch == "\\": esc = True
-        elif ch == '"': in_str = False
-    else:
-        if ch == '"': in_str = True
-        elif ch == "{": depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                end = k + 1
-                break
-data = json.loads(html[start:end])
-el = set(); flows = set(); total = None
-for s in data["suites"]:
-    for r in s["runs"]:
-        for c in r["coverages"]:
-            el.update(c.get("completedElements", []))
-            flows.update(c.get("takenSequenceFlows", []))
-            total = c.get("totalElementCount", total)
-covered = len(el) + len(flows)
-print(f"combined presentation coverage={covered}/{total}={100*covered/total:.2f}%")
-print("covered_elements:", sorted(el))
-print("covered_flows:", sorted(flows))
+python3 - <bpmn-path> [<test-class>...] <<'PY'
+import json, os, sys
+import xml.etree.ElementTree as ET
+root = "target/coverage-report"
+load = lambda *path: json.load(open(os.path.join(root, *path, "report.json")))
+pick = lambda d, new, old: d.get(new, d.get(old, []))  # 8.10+ key, then the 8.8/8.9 name
+report, layer = load(), sys.argv[2:]
+sources = [report]
+if layer:  # per-run data: in the aggregate on 8.10+, in one file per test class on 8.8/8.9
+    suites = {s["id"]: s for s in report["suites"]}
+    sources = [r for c in layer for r in (suites[c] if "runs" in suites[c] else load(c))["runs"]]
+hit = {}
+for c in (c for s in sources for c in pick(s, "processCoverages", "coverages")):
+    hit.setdefault(c["processDefinitionId"], set()).update(c["completedElements"], c["takenSequenceFlows"])
+models = pick(report, "processModels", "models")
+total = {m["processDefinitionId"]: m["totalElementCount"] for m in models}
+BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
+kinds = ("event", "task", "gateway", "subprocess", "transaction", "callactivity", "sequenceflow")
+for process in ET.parse(sys.argv[1]).getroot().iterfind(BPMN + "process"):
+    if process.get("isExecutable") != "true":
+        continue  # e.g. a partner pool: never deployed, and CPT does not count it
+    pid = process.get("id")
+    ids = {e.get("id") for e in process.iter() if e.tag.startswith(BPMN) and e.tag.lower().endswith(kinds)}
+    covered = hit.get(pid, set())
+    print(f"{pid}: {len(covered)}/{total.get(pid, len(ids))} covered; uncovered: {sorted(ids - covered)}")
 PY
 ```
 
-Diff against the BPMN element + sequenceFlow id list (`grep -oE 'id="[A-Za-z0-9_]+"' <bpmn>`, exclude `_di`, `BPMNDiagram`, `BPMNPlane`, `Definitions_`, `ErrorDef_`, `TimerDef_`, `Signal_`, `Message_`).
+The `uncovered` ids of a layer are the gaps to close for its coverage goal. If the project sets `coverage.reportDirectory`, adjust the path.
+
+**Terminated elements *(8.10+)*:** an element ended by a caught or uncaught error or escalation throw can stay uncovered. Accept that gap only under the conditions in [coverage-strategy.md](references/coverage-strategy.md#hard-to-reach-shapes), and list it in the final reply.
 
 **Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** The agent already verifies coverage from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply so they can open it themselves. In an interactive local session you may additionally offer to open it on their behalf (`open` on macOS, `xdg-open` on Linux, `start` on Windows) — do not run that unprompted in a sandboxed / remote environment where it has no effect.
 
@@ -199,9 +192,7 @@ Hard blockers that terminate the loop:
 - An uncovered element is dead code (no inbound flow, or its inbound condition is unsatisfiable) — flag as a BPMN defect, point at camunda-bpmn, stop.
 - Test infrastructure failure repeats (Docker down, deploy parse error) — stop and route to [references/troubleshooting.md](references/troubleshooting.md).
 
-Do not report a selected coverage goal as met while IDs remain uncovered and no hard blocker applies.
-
-> **Note**: in early 8.9 SNAPSHOT releases the report generator may throw `IllegalStateException: Report resources not found` and skip the HTML output. Tests still pass. Walk the BPMN against scenarios from source to confirm coverage in that case.
+Do not report a selected coverage goal as met while IDs remain uncovered, unless a hard blocker or the terminated-element exception above applies.
 
 Classify coverage runs by process and layer before evaluating gates. Calculate each per-layer gate documented in the test specification only from runs assigned to that layer; never let integration runs fill gaps in deterministic process coverage. Retain the distinction in the machine-readable report. A combined union across selected layers may be shown for presentation, but is not a gate. When full deterministic coverage is a selected goal, include a regression check where deterministic runs cover 3/5 IDs and integration runs cover the other 2/5: combined coverage is 5/5, but the deterministic gate remains unmet.
 
@@ -209,7 +200,7 @@ Compare measured coverage with the **per-layer goals in the test specification**
 
 ### 8. Verify no redundancy slipped through
 
-Verify the plan with a leave-one-out check. For each scenario, compare what the remaining scenarios prove against both the selected coverage goal and every guarantee in the plan. Keep the scenario if removing it loses needed coverage **or** leaves a planned guarantee without evidence. If it loses neither, it has not earned its place and should be removed. Two scenarios may cover the same IDs but prove different guarantees; retain both when both guarantees are in scope.
+Verify the plan with a leave-one-out check, using the per-run data that the step 7 script reads. For each scenario, compare what the remaining scenarios prove against both the selected coverage goal and every guarantee in the plan. Keep the scenario if removing it loses needed coverage **or** leaves a planned guarantee without evidence. If it loses neither, it has not earned its place and should be removed. Two scenarios may cover the same IDs but prove different guarantees; retain both when both guarantees are in scope.
 
 Also flag (cheap, do unconditionally):
 

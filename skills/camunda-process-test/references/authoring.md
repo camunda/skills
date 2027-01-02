@@ -129,7 +129,16 @@ Asserts an element was reached.
 }
 ```
 
-States: `IS_ACTIVE`, `IS_COMPLETED`, `IS_TERMINATED`. Use `IS_ACTIVE` for elements the segment must visit before a manual `COMPLETE_*`. Use `IS_COMPLETED` for end events.
+States: `IS_ACTIVE`, `IS_COMPLETED`, `IS_TERMINATED`. Use `IS_ACTIVE` for elements the segment must visit before a manual `COMPLETE_*`. For end events, the state depends on the type:
+
+| End event | State |
+|-----------|-------|
+| None, terminate, uncaught escalation, escalation caught by a non-interrupting boundary | `IS_COMPLETED` |
+| Error or escalation caught by an interrupting boundary | `IS_TERMINATED` |
+| Uncaught error | `IS_ACTIVE`, with an `UNHANDLED_ERROR_EVENT` incident |
+
+- **Event-based gateway**: while it waits, the gateway is `IS_ACTIVE` and its catch events are not activated. Assert the gateway, trigger the event (`INCREASE_TIME` / `PUBLISH_MESSAGE`), then assert the next element.
+- **Non-interrupting boundary**: the host stays `IS_ACTIVE` after the boundary fires; complete both paths.
 
 ### `ASSERT_PROCESS_INSTANCE`
 

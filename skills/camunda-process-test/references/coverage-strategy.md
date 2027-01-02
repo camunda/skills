@@ -1,6 +1,6 @@
 # Coverage strategy — set-cover against the plan
 
-A test segment is a slice of process execution between two points. The goal: pick the smallest set that meets the coverage goal and preserves evidence for every specified guarantee. Plan first, author second. The CPT coverage report at `target/coverage-report/report.html` is the evidence source when coverage is part of the plan.
+A test segment is a slice of process execution between two points. The goal: pick the smallest set that meets the coverage goal and preserves evidence for every specified guarantee. Plan first, author second. The CPT coverage report at `target/coverage-report/report.json` is the evidence source when coverage is part of the plan.
 
 Two ideas drive the strategy:
 
@@ -106,7 +106,7 @@ guarantee even if its path duplicates another scenario.
 
 ## Step 5 — verify against the CPT report
 
-Run `mvn test`. For a Node.js layout, run it from `test/` with `NODE_RESOURCE_DIR` set as described in [setup.md](setup.md). Parse `target/coverage-report/report.html` (the page embeds the full dataset as a `window.COVERAGE_DATA` JSON literal — see SKILL.md for the extractor).
+Run `mvn test`. For a Node.js layout, run it from `test/` with `NODE_RESOURCE_DIR` set as described in [setup.md](setup.md). Read `target/coverage-report/report.json` with the script in SKILL.md step 7, which lists the uncovered ids per process; pass a layer's test classes to check that layer.
 
 Classify coverage runs by process and layer before evaluating gates. Compare
 each layer's runtime coverage only with its own prediction and the coverage
@@ -147,6 +147,13 @@ context
 ```
 
 Cross-links: **camunda-ai-agents** for the BPMN shape and tool-modelling rules; [authoring.md § COMPLETE_JOB_AD_HOC_SUB_PROCESS](authoring.md#complete_job_ad_hoc_sub_process) for the JSON instruction; [test-context.md § Conditional behavior](test-context.md#conditional-behavior-89) for `when().then()` semantics.
+
+## Hard-to-reach shapes
+
+- **Message start event**: `CREATE_PROCESS_INSTANCE` fails with `409 INVALID_STATE` when the process has no none start event. Start it with `PUBLISH_MESSAGE` or `CORRELATE_MESSAGE`.
+- **Error thrown inside an interrupting event subprocess**: the host scope is already interrupted, so it does not reach an error boundary on the host; with no other eligible handler it raises an `UNHANDLED_ERROR_EVENT` incident. If that boundary has no other source, its path is a BPMN defect, not a test gap. A non-interrupting event subprocess leaves the host active, so the host's boundary can catch it.
+- **Compensation**: reachable. The compensation throw event activates the handler, which then needs its own `COMPLETE_JOB`.
+- **Terminated elements *(8.10+)***: the report counts only elements that completed; 8.8/8.9 count every element entered. An error or escalation throw (end or intermediate event) caught by an interrupting boundary or event subprocess never completes, so on 8.10+ its id stays uncovered. The same applies to an enclosing subprocess, or a call activity, when every path through it ends in such a throw; a subprocess with any normal completion path must still complete in a scenario. Accept these gaps only when a scenario asserts each element `IS_TERMINATED` (caught) or `IS_ACTIVE` (uncaught), and list them in the final reply.
 
 ## Anti-patterns
 
