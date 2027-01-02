@@ -21,8 +21,8 @@ When the connector implementation is not under test, replace it with `context.mo
 
 ```java
 @SpringBootTest(properties = {
-    "io.camunda.process.test.connectors-enabled=true",
-    "io.camunda.process.test.connectors-secrets.BASE_URL=http://host.testcontainers.internal:9999"
+    "camunda.process-test.connectors-enabled=true",
+    "camunda.process-test.connectors-secrets.BASE_URL=http://host.testcontainers.internal:9999"
 })
 @CamundaSpringProcessTest
 public class MyConnectorTest { /* … */ }
@@ -61,8 +61,8 @@ Real outbound connectors should not call the public internet from tests. Pair th
 ```java
 @WireMockTest(httpPort = 9999)
 @SpringBootTest(properties = {
-    "io.camunda.process.test.connectors-enabled=true",
-    "io.camunda.process.test.connectors-secrets.BASE_URL=http://host.testcontainers.internal:9999"
+    "camunda.process-test.connectors-enabled=true",
+    "camunda.process-test.connectors-secrets.BASE_URL=http://host.testcontainers.internal:9999"
 })
 @CamundaSpringProcessTest
 public class MyConnectorTest {
