@@ -5,7 +5,7 @@ status: current
 
 # Terms for Marketplace listings
 
-Read this file every time, before drafting or checking any field. It lists only the Camunda terminology and writing-style rules that come up in Marketplace listings. Sources: Camunda terminology guidelines (T), product naming (N), technical writing glossary (G), AI glossary (A), punctuation guidelines (P), writing style guidelines (W), and the Marketplace listing guidelines (M). (D) means current usage on docs.camunda.io, version 8.10.
+Read this file every time, before drafting or checking any field. It lists only the Camunda terminology and writing-style rules that come up in Marketplace listings. Sources: Camunda terminology guidelines (T), product naming (N), technical writing glossary (G), AI glossary (A), punctuation guidelines (P), writing style guidelines (W), and the Marketplace listing guidelines (M). (D) means current usage on docs.camunda.io, version 8.10. The letters only record where a rule came from. Every rule you need is in this file; you do not need the sources.
 
 **How to apply.** Casing and spelling fixes are mechanical: make them. Swapping one word for another changes meaning, so treat it as a judgment call and record the decision. Never change text inside URLs, commands, code, CLI flags or MIME types. These rules apply to prose only. Never change schema values in the frontmatter, such as `availability: open-source`, `runtimes: self-hosted`, or `type`: the schema rejects other spellings and CI fails.
 
@@ -26,7 +26,7 @@ Read this file every time, before drafting or checking any field. It lists only 
 
 | Write | Not | Notes |
 |---|---|---|
-| Camunda | Camunda 8, C8, Camunda Platform 8, Camunda Cloud SaaS, SaaS Camunda | Listings say "Camunda". Override of T rule 4 for Marketplace copy (Marketplace style decision, 2026-09-15). Source: N, G |
+| Camunda | Camunda 8, C8, Camunda Platform 8, Camunda Cloud SaaS, SaaS Camunda | Listings say "Camunda". Override of T for Marketplace copy (Marketplace style decision). Source: N, G |
 | Camunda 7 | C7 | Only when the listing is specific to Camunda 7. Source: N |
 | Camunda 8 Run | Camunda Run, C8 Run | Product name; keep the 8. |
 | Camunda 7, Camunda 8 | Camunda | Keep the version numbers only where the distinction is the point of the listing, such as a Camunda 7 to Camunda 8 migration blueprint. Source: M |
@@ -34,21 +34,21 @@ Read this file every time, before drafting or checking any field. It lists only 
 | the Camunda platform | the Camunda Platform | "platform" lowercase. Source: N |
 | (remove) | from 8.5, 8.5+, Camunda 8.5 and later | Version compatibility goes in tags. Recommend removing; judgment call. |
 | edition | plan | Source: N |
-| Self-Managed | on-prem, on-premises, self-managed | Source: T rule 3, G |
-| SaaS | Software as a Service (SaaS) | No spell-out; fields render separately. Override of T rule 5 (Marketplace style decision, 2026-09-15). |
+| Self-Managed | on-prem, on-premises, self-managed | Source: T, G |
+| SaaS | Software as a Service (SaaS) | No spell-out; fields render separately. Override of T (Marketplace style decision). |
 
 ## Product components (capitalized)
 
 Modeler, Desktop Modeler, Web Modeler, Zeebe, Zeebe Broker, Operate, Tasklist, Optimize, Identity, Management Identity, Hub, Orchestration Cluster (full entity only), Camunda Forms (the product), Camunda Marketplace. Camunda 7 only: Workflow Engine, Decision Engine, Cockpit. Source: N, G.
 
-- Write the component name alone: "Hub", "Modeler". If the submitted text uses a "Camunda" prefix ("Camunda Hub", "Camunda Operate"), keep one prefixed mention of each component across the listing, usually in the splash description, and drop the prefix from that component's other mentions. A component mentioned once keeps its prefix. Do not add "Camunda" where the submitter did not use it (Marketplace style decision, 2026-10-14).
+- Write the component name alone: "Hub", "Modeler". If the submitted text uses a "Camunda" prefix ("Camunda Hub", "Camunda Operate"), keep one prefixed mention of each component across the listing, usually in the splash description, and drop the prefix from that component's other mentions. A component mentioned once keeps its prefix. Do not add "Camunda" where the submitter did not use it (Marketplace style decision).
 
 ## Generic terms (lowercase)
 
 connector, connectors, connector SDK, connector runtime, connectors container, element template, blueprint, blueprints, agents, forms, process, process instance, cluster, the cloud, web, internet. Source: N, G.
 
-- "blueprint", not "process blueprint". In Marketplace copy the shorter word is enough (Marketplace style decision, 2026-10-14). A blueprint's name does not need to contain "blueprint".
-- "Connector" is capitalized only in the product name field (Listing Info), which must contain it: `Amazon Bedrock Connector`. Everywhere else, including when copy mentions a Camunda connector, it is lowercase: "The Amazon Bedrock connector lets you...", "the AI Agent connector". This applies even where the technical docs differ (Marketplace style decision, 2026-10-14).
+- "blueprint", not "process blueprint". In Marketplace copy the shorter word is enough (Marketplace style decision). A blueprint's name does not need to contain "blueprint".
+- "Connector" is capitalized only in the product name field (Listing Info), which must contain it: `Amazon Bedrock Connector`. Everywhere else, including when copy mentions a Camunda connector, it is lowercase: "The Amazon Bedrock connector lets you...", "the AI Agent connector". This applies even where the technical docs differ (Marketplace style decision).
 - When the text means the connector, say so: "the Microsoft Dataverse connector", not "Dataverse" alone. "Dataverse" alone refers to Microsoft's product. Source: M
 - The part before "connector" keeps the vendor's or product's own name: Amazon SQS, not AWS SQS; AWS Lambda, not Amazon Lambda. Source: G.
 
@@ -68,7 +68,7 @@ Prefer "process". Allowed exceptions: workflow engine, workflow patterns, advanc
 
 | Write | Not | Notes |
 |---|---|---|
-| sub-process, sub-processes | subprocess, sub process | All kinds: ad-hoc sub-process, embedded sub-process, event sub-process. Capitalize only at the start of a sentence or title. The docs and the BPMN specification are inconsistent, so expect this often (Marketplace style decision, 2026-10-14). |
+| sub-process, sub-processes | subprocess, sub process | All kinds: ad-hoc sub-process, embedded sub-process, event sub-process. Capitalize only at the start of a sentence or title. The docs and the BPMN specification are inconsistent, so expect this often (Marketplace style decision). |
 | ad-hoc | adhoc, ad hoc | As in "ad-hoc sub-process". |
 | service task, user task, script task, job worker, sequence flow | Service Task, User Task | Lowercase. Source: D |
 
@@ -78,7 +78,6 @@ Source: A, D.
 
 - A connector that calls an LLM is not an agent. It can feed an agent or be used by one.
 - "agentic orchestration", not "agent orchestration", when describing what Camunda does.
-- Never "enterprise agentic automation" or "EAA".
 - The two agent types are "Camunda AI agent" and "external agent".
 - Camunda connector names follow the connector rule above: AI Agent connector, MCP Client connector, MCP Remote Client connector, Vector Database connector. Element template names: AI Agent Task, AI Agent Sub-process. Generic uses stay lowercase: "an AI agent", "MCP clients", "a vector database".
 - Lowercase generic terms: agentic orchestration, agentic AI, agent loop, tool, tool calling, tool definitions, system prompt, model provider, embedding model, vector store, vector database, MCP server.
@@ -124,13 +123,12 @@ All listing copy is US English, following AP style. Source: W.
 
 | Write | Not | Notes |
 |---|---|---|
-| open source | open-source | No hyphen, even before a noun. Source: T rule 6. Not for the frontmatter value `availability: open-source`, which keeps its hyphen. |
-| email | e-mail | Source: T rule 7 |
-| GitHub, LinkedIn, Salesforce | Github, Linkedin, SalesForce | Match the brand's own casing. Source: T rule 8 |
+| open source | open-source | No hyphen, even before a noun. Source: T. Not for the frontmatter value `availability: open-source`, which keeps its hyphen. |
+| email | e-mail | Source: T |
+| GitHub, LinkedIn, Salesforce | Github, Linkedin, SalesForce | Match the brand's own casing. Source: T |
 | log in (verb), login (noun) | login (verb) | Source: G |
-| patch | hotfix | Interim until the glossary's two Hotfix entries are reconciled (Marketplace style decision, 2026-09-15). Judgment call. |
 
 ## Punctuation
 
-- No em dashes anywhere. Rewrite the clause rather than swapping in another character. En dashes in ranges are fine. Override of P (Marketplace style decision, 2026-09-15).
+- No em dashes anywhere. Rewrite the clause rather than swapping in another character. En dashes in ranges are fine. Override of P (Marketplace style decision).
 - Acronyms stay as written: SaaS, API, BPMN, DMN, FEEL, JSON, REST, LLM, MCP.
