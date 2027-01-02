@@ -23,16 +23,18 @@ The failure is silent: `responseJson` is missing, `agent.responseJson.decision` 
 =if agent.responseJson.decision != null
   then agent.responseJson.decision
   else {
-    found: ["APPROVE", "MANUAL_REVIEW", "ESCALATE"][matches(agent.responseText, "\"decision\"\s*:\s*\"" + item + "\"")],
-    decision: if count(found) = 1 then found[1] else null
+    allowed: ["APPROVE", "MANUAL_REVIEW", "ESCALATE"],
+    matched: extract(agent.responseText, "\"decision\"\s*:\s*\"?[^\",}]*\"?"),
+    found: distinct values(for m in matched return replace(m, "^\"decision\"\s*:\s*", "")),
+    decision: if count(found) = 1 then allowed["\"" + item + "\"" = found[1]][1] else null
   }.decision
 ```
 
 Map it on the agent element, for example to `claimDecision`. In BPMN XML, write each `"` in the `source` attribute as `&quot;`.
 
 - `\s*` accepts compact and pretty-printed JSON. A plain `contains(text, "\"decision\": \"ESCALATE\"")` misses `"decision":"ESCALATE"`.
-- Two different values in the text give `null`. Do not pick one by order.
-- List only the values the process routes on. They are inserted into a regular expression, so escape special characters.
+- `found` holds every distinct `decision` value, including unexpected ones such as `"DENY"` or `null`. Two different values give `null`, even if only one is allowed. Do not pick one by order, and do not filter by `allowed` before counting: both can turn a final `"DENY"` into an earlier `"APPROVE"`.
+- List only the values the process routes on in `allowed`. Any other single value gives `null`.
 - The fallback is a text match, not a parser: it also matches a lone example the model quotes. Use it for short enum values, never for free text, amounts, or nested data.
 
 ## Make a bad value visible at the gateway
@@ -44,4 +46,4 @@ Give every expected value its own condition (`=claimDecision = "APPROVE"`, and s
 
 Never make a business outcome such as "Approve" the default. A failed parse would then take that path with no error.
 
-Test the failure as well as the happy path: a response with prose before the JSON, and one with no usable value. See **camunda-process-test**.
+Test the failure as well as the happy path: a response with prose before the JSON, one with no usable value, and one with an allowed value followed by an unexpected one. See **camunda-process-test**.

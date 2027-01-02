@@ -129,13 +129,20 @@ Treat misses as planner bugs, not just gaps to patch. Add the missing candidates
 
 For each such segment:
 
-1. **Snapshot, don't invent.** Capture the variables from a full run while the start element is active, and commit them as a fixture. In a CPT test, capture before the test ends, because CPT deletes the data afterwards. Use full values; variable searches truncate long ones by default:
+1. **Snapshot, don't invent.** Capture the variables from a full run while the start element is active, and commit them as a fixture. In a CPT test, capture before the test ends, because CPT deletes the data afterwards. Use full values, because variable searches truncate long ones by default, and read every page, because one search returns at most 100 variables by default:
 
    ```java
-   client.newVariableSearchRequest()
-       .filter(f -> f.processInstanceKey(instance.getProcessInstanceKey()))
-       .withFullValues()
-       .send().join().items(); // getName(), getValue() (JSON), getScopeKey()
+   List<Variable> variables = new ArrayList<>(); // getName(), getValue() (JSON), getScopeKey()
+   List<Variable> page;
+   do {
+     int offset = variables.size();
+     page = client.newVariableSearchRequest()
+         .filter(f -> f.processInstanceKey(instance.getProcessInstanceKey()))
+         .page(p -> p.from(offset))
+         .withFullValues()
+         .send().join().items();
+     variables.addAll(page);
+   } while (!page.isEmpty());
    ```
 
    Inject only variables visible at the start element, not another element's local ones. Remove secrets and personal data, but keep the shape: surrounding prose, fences, nulls, and types. The run that produces the snapshot may be an opt-in live run; the segment test that replays it stays offline.
