@@ -10,6 +10,7 @@ on:
       - 'README.md'
       - 'plugin.json'
       - '.waza.yaml'
+      - 'Makefile'
       - '.github/workflows/eval.yml'
       - '.github/workflows/eval-nightly.yml'
       - '.github/workflows/eval-baseline.yml'
@@ -31,5 +32,5 @@ jobs:
           azd config set alpha.extensions on
           azd ext source add -n waza -t url -l https://raw.githubusercontent.com/microsoft/waza/main/registry.json
           azd ext install microsoft.azd.waza
-      - name: Run waza check
-        run: azd waza check
+      - name: Run waza check and enforce the SKILL.md token limit
+        run: make lint WAZA="azd waza"

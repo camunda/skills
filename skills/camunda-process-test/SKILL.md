@@ -123,9 +123,8 @@ For CPT 8.9+, use the Java fallback only when the segment needs Spring bean mock
 
 ### 6. Run
 
-Run Maven from the directory containing the relevant `pom.xml`. For a Node.js layout, use the
-generated `test/` directory and keep `NODE_RESOURCE_DIR` set to the resolved resource directory
-for this command and every retry, as described in [references/setup.md](references/setup.md).
+Run Maven from the directory containing the relevant `pom.xml`. For a Node.js layout, use `test/`
+and keep `NODE_RESOURCE_DIR` set for this command and every retry (see Prerequisites).
 
 ```bash
 mvn test
@@ -176,15 +175,9 @@ The `uncovered` ids of a layer are the gaps to close for its coverage goal. If t
 
 **Terminated elements *(8.10+)*:** an element ended by a caught or uncaught error or escalation throw can stay uncovered. Accept that gap only under the conditions in [coverage-strategy.md](references/coverage-strategy.md#hard-to-reach-shapes), and list it in the final reply.
 
-**Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** The agent already verifies coverage from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply so they can open it themselves. In an interactive local session you may additionally offer to open it on their behalf (`open` on macOS, `xdg-open` on Linux, `start` on Windows) — do not run that unprompted in a sandboxed / remote environment where it has no effect.
+**Surface the HTML report path to the user as soon as `mvn test` exits — pass or fail.** Coverage is already verified from the JSON data above; the HTML report is for the user to inspect. Print the absolute path (`target/coverage-report/report.html`) in the final reply. In an interactive local session you may offer to open it ([commands](references/coverage-strategy.md#opening-the-html-report)); never open it unprompted in a sandboxed / remote environment.
 
-**Patch-loop on prediction misses — when full coverage is a plan requirement.** When selected as the coverage goal, set-cover planning in step 4 should reach it on the first authoring pass. If it does not, the gap is a *prediction miss*: the static walk for some candidate did not match runtime behavior. For each required but uncovered ID:
-
-1. Classify the miss: element (visit it directly), or sequence flow (its source must be hit *and* the condition routing through it must be satisfied — usually a gateway branch the planner failed to attribute).
-2. Re-run greedy set-cover restricted to the remaining uncovered ids. Add the chosen candidates (often one) to the scenario file.
-3. For timer boundary events: use `INCREASE_TIME` with an ISO 8601 `duration` greater than the timer cycle (e.g. `"PT25H"` for `R/PT24H`). The boundary fires; the outgoing path's job is created; complete it with `COMPLETE_JOB`.
-4. For message boundary events: `PUBLISH_MESSAGE` instruction with matching name + correlationKey.
-5. Re-run step 6 (`mvn test`) → step 7. Each iteration should strictly reduce the uncovered set; if it does not, the planner's path prediction is wrong — fix the prediction logic in [references/coverage-strategy.md](references/coverage-strategy.md), do not paper over with more scenarios.
+**Patch-loop on prediction misses — when full coverage is a plan requirement.** Set-cover planning in step 4 should reach the goal on the first authoring pass. If it does not, the static walk for some candidate did not match runtime behavior. Follow [coverage-strategy.md § Patch loop](references/coverage-strategy.md#patch-loop): close only the required but uncovered IDs, then repeat steps 6 and 7. Each iteration should strictly reduce the uncovered set; if it does not, fix the path prediction, do not paper over with more scenarios.
 
 Hard blockers that terminate the loop:
 
@@ -194,7 +187,7 @@ Hard blockers that terminate the loop:
 
 Do not report a selected coverage goal as met while IDs remain uncovered, unless a hard blocker or the terminated-element exception above applies.
 
-Classify coverage runs by process and layer before evaluating gates. Calculate each per-layer gate documented in the test specification only from runs assigned to that layer; never let integration runs fill gaps in deterministic process coverage. Retain the distinction in the machine-readable report. A combined union across selected layers may be shown for presentation, but is not a gate. When full deterministic coverage is a selected goal, include a regression check where deterministic runs cover 3/5 IDs and integration runs cover the other 2/5: combined coverage is 5/5, but the deterministic gate remains unmet.
+Calculate each per-layer gate only from runs assigned to that layer; never let integration runs fill gaps in deterministic process coverage. Retain the distinction in the machine-readable report. When full deterministic coverage is a selected goal, include the [layer-isolation regression check](references/coverage-strategy.md#layer-isolation-regression-check).
 
 Compare measured coverage with the **per-layer goals in the test specification**. For new deterministic suites, propose 100% reachable BPMN element and sequence-flow coverage as a default, then record the chosen goal. Do not treat that goal as evidence of migration parity or override another test suite's stated purpose. Treat unreachable elements as BPMN defects rather than silently counting them as covered.
 
@@ -225,7 +218,7 @@ For every selected layer, report its specified coverage or contract gate and the
 
 When tests already exist and the user asks to run, diagnose, or improve them (without generating a brand-new suite), use these focused workflows:
 
-1. **Run and diagnose failures** — execute `mvn test` from the directory containing the relevant `pom.xml`; for a Node.js layout, run it from `test/` with `NODE_RESOURCE_DIR` set to the resolved resource directory for the initial run and every retry. Classify each failure as infrastructure/test/process, then fix in batches. Use [references/troubleshooting.md](references/troubleshooting.md) plus [references/run-and-diagnose.md](references/run-and-diagnose.md).
+1. **Run and diagnose failures** — execute `mvn test` as in step 6. Classify each failure as infrastructure/test/process, then fix in batches. Use [references/troubleshooting.md](references/troubleshooting.md) plus [references/run-and-diagnose.md](references/run-and-diagnose.md).
 2. **Evaluate coverage gaps before writing new tests** — explain current suite coverage in business terms, list uncovered branches/boundaries/rules, and recommend the smallest next set of scenarios. See [references/evaluation.md](references/evaluation.md).
 3. **Wire tests into CI** — configure CI to run CPT reliably and publish JUnit artifacts, with optional integration profile runs gated to trusted branches. See [references/ci.md](references/ci.md).
 

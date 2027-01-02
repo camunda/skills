@@ -191,3 +191,23 @@ Cross-links: **camunda-ai-agents** for the BPMN shape and tool-modelling rules; 
 - **Happy-path tail in every segment.** A secondary segment that runs through the entire happy path after rejoining doubles up coverage. End the segment at the first rejoin.
 - **Variable-value assertions instead of routing assertions.** A segment that asserts `amount == 750` after the gateway tests Jackson, not the gateway. Assert the element the gateway routed to.
 - **One scenario per DMN rule when the rule is on the chosen happy path.** Set-cover already credits the chosen rule. Add scenarios only for other rules.
+
+## Patch loop
+
+Use this when full coverage is a plan requirement and the report still lists uncovered ids. For each required but uncovered id:
+
+1. Classify the miss: element (visit it directly), or sequence flow (its source must be hit *and* the condition routing through it must be satisfied — usually a gateway branch the planner failed to attribute).
+2. Re-run greedy set-cover restricted to the remaining uncovered ids. Add the chosen candidates (often one) to the scenario file.
+3. For timer boundary events: use `INCREASE_TIME` with an ISO 8601 `duration` greater than the timer cycle (e.g. `"PT25H"` for `R/PT24H`). The boundary fires; the outgoing path's job is created; complete it with `COMPLETE_JOB`.
+4. For message boundary events: `PUBLISH_MESSAGE` instruction with matching name + correlationKey.
+5. Re-run `mvn test` and the coverage check. If the uncovered set does not strictly shrink, the path prediction is wrong: fix the prediction, do not add more scenarios.
+
+The hard blockers that end the loop are in SKILL.md step 7.
+
+## Layer-isolation regression check
+
+When full deterministic coverage is a selected goal, include a regression check where deterministic runs cover 3/5 IDs and integration runs cover the other 2/5: combined coverage is 5/5, but the deterministic gate remains unmet.
+
+## Opening the HTML report
+
+In an interactive local session, offer to open `target/coverage-report/report.html` for the user: `open` on macOS, `xdg-open` on Linux, `start` on Windows. Do not run that unprompted in a sandboxed / remote environment where it has no effect.
