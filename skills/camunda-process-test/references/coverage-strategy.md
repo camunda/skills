@@ -129,15 +129,45 @@ Inner activities of an `<bpmn:adHocSubProcess>` have **no inbound sequence flow*
 **Authoring** depends on the AHSP mode (the internal-mode vs. job-worker-mode distinction is covered in **camunda-bpmn**):
 
 - **Internal mode** (no `<zeebe:taskDefinition>` on the AHSP): pass `activeElementsCollection` and any tool inputs as variables on `CREATE_PROCESS_INSTANCE`; each inner activity then becomes a normal job — `COMPLETE_JOB` against `jobSelector.elementId` for each. No outer AHSP job exists.
-- **Job-worker mode** (has `<zeebe:taskDefinition>`, e.g. the AI Agent Sub-process connector): the AHSP is itself a job. Stub the agent loop with a Java orchestrator — `context.mockJobWorker(ahsType).withHandler(handler)` returns activation results, and `context.when(condition).then(action)` *(8.9+)* completes each activated tool once it becomes active. A plain `COMPLETE_JOB_AD_HOC_SUB_PROCESS` JSON instruction can drive a single activation cycle but cannot react to per-iteration state.
+- **Job-worker mode** (has `<zeebe:taskDefinition>`, e.g. the AI Agent Sub-process connector): the AHSP is itself a job. When the tool sequence is fixed, use the JSON rounds below. When the next step depends on per-iteration state, stub the agent loop with a Java orchestrator — `context.mockJobWorker(ahsType).withHandler(handler)` returns activation results, and `context.when(condition).then(action)` *(8.9+)* completes each activated tool once it becomes active.
+
+### Two-round JSON pattern
+
+Activating tools and finishing the AHSP are separate job completions; Zeebe rejects one that does both. Finish every activated tool before the final round, because each tool completion replaces the AHSP job with a new one:
+
+```json
+[
+  {
+    "type": "COMPLETE_JOB_AD_HOC_SUB_PROCESS",
+    "jobSelector": { "elementId": "AhsAgent" },
+    "activateElements": [
+      { "elementId": "Tool_FetchOrder", "variables": { "orderId": "ORD-1" } }
+    ]
+  },
+  {
+    "type": "COMPLETE_JOB",
+    "jobSelector": { "elementId": "Tool_FetchOrder" },
+    "variables": { "toolCallResult": { "status": "ok" } }
+  },
+  {
+    "type": "COMPLETE_JOB_AD_HOC_SUB_PROCESS",
+    "jobSelector": { "elementId": "AhsAgent" },
+    "completionConditionFulfilled": true
+  }
+]
+```
+
+Repeat the first two instructions for further tool rounds. Add `variables` to the final round when a downstream gateway reads the agent's response.
+
+### Java orchestrator pattern
 
 Worked stub-orchestrator pattern (Java, AI-agent-style AHSP):
 
 ```java
-context.mockJobWorker("io.camunda.agenticai:aiagent:1").withHandler((client, job) -> {
+context.mockJobWorker("io.camunda.agenticai:aiagent-job-worker:1").withHandler((client, job) -> {
     // 1. Inspect job variables to decide which tools to activate next.
-    // 2. Build an ad-hoc result with .activateElement("Tool_X").variables(...).
-    // 3. Mark .completionConditionFulfilled(true) when the agent decides it is done.
+    // 2. Tools needed: build an ad-hoc result with .activateElement("Tool_X").variables(...).
+    // 3. Agent done: build one with .completionConditionFulfilled(true) and no activated elements.
 });
 
 context

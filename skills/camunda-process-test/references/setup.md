@@ -56,7 +56,7 @@ Required entry in the project (or test harness) `pom.xml`:
 </dependencies>
 ```
 
-The dependency and `@TestCaseSource` scaffold above are for the 8.9+ instruction-based workflow. For
+The dependency above and the `ProcessTest.java` scaffold below are for the 8.9+ instruction-based workflow. For
 an 8.8 project, pin a compatible 8.8.x release and use the Java fallback tests described in
 [authoring.md](authoring.md#java-fallback).
 
@@ -119,14 +119,21 @@ src/
 ```java
 package io.camunda.tests;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camunda.process.test.api.CamundaSpringProcessTest;
 import io.camunda.process.test.api.TestDeployment;
 import io.camunda.process.test.api.testCases.TestCase;
 import io.camunda.process.test.api.testCases.TestCaseRunner;
-import io.camunda.process.test.api.testCases.TestCaseSource;
+import io.camunda.process.test.api.testCases.TestCases;
+import java.io.IOException;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 @SpringBootTest
 @CamundaSpringProcessTest
@@ -137,13 +144,33 @@ import org.springframework.boot.test.context.SpringBootTest;
 })
 public class ProcessTest {
 
+    private static final ObjectMapper MAPPER = new ObjectMapper()
+        .findAndRegisterModules()
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+
     @Autowired
     private TestCaseRunner testCaseRunner;
 
     @ParameterizedTest(name = "{0}")
-    @TestCaseSource(directory = "/scenarios")
-    void shouldPass(final TestCase testCase, final String fileName) {
+    @MethodSource("testCases")
+    void shouldPass(final TestCase testCase) {
         testCaseRunner.run(testCase);
+    }
+
+    static Stream<Named<TestCase>> testCases() throws IOException {
+        var files = new PathMatchingResourcePatternResolver()
+            .getResources("classpath:/scenarios/*.test.json");
+        var cases = Stream.<Named<TestCase>>builder();
+        for (var file : files) {
+            try (var in = file.getInputStream()) {
+                for (var testCase : MAPPER.readValue(in, TestCases.class).getTestCases()) {
+                    var displayName = testCase.getName()
+                        + testCase.getDescription().map(d -> ": " + d).orElse("");
+                    cases.add(Named.of(displayName, testCase));
+                }
+            }
+        }
+        return cases.build();
     }
 }
 ```
@@ -152,7 +179,22 @@ Notes:
 
 - `@TestDeployment` paths are **classpath-relative**. Do **not** prefix with `classpath:` — CPT adds it internally; the prefix causes `FileNotFoundException`.
 - Every BPMN, DMN, and form file referenced by the process under test must be listed. A missing `.form` produces a `FORM_NOT_FOUND` incident at runtime.
-- `@TestCaseSource(directory = "/scenarios")` is classpath-relative — leading slash, regardless of the Java package.
+- Each test is displayed as `<name>: <description>`. If the name alone is enough, replace `testCases()` with CPT's built-in `@TestCaseSource(directory = "/scenarios")` and a second `String fileName` parameter; its `{0}` renders only the name. The directory is classpath-relative, with a leading slash.
+- Keep `FAIL_ON_UNKNOWN_PROPERTIES` disabled: the `$schema` key in the scenario files is not part of `TestCases`.
+- Surefire's XML report (and HTML built from it) shows `shouldPass(TestCase)[1]` by default. To get the display names there, configure the plugin in `pom.xml`:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-surefire-plugin</artifactId>
+  <version>3.5.4</version>
+  <configuration>
+    <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+      <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+    </statelessTestsetReporter>
+  </configuration>
+</plugin>
+```
 
 ### `TestApplication.java`
 
