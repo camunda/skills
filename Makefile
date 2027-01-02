@@ -98,12 +98,14 @@ lint:
 	fi
 	@# `waza check` reports a token overrun but exits 0, so enforce the limit here.
 	@# Limits come from .waza.yaml. Pass the SKILL.md files explicitly: without
-	@# paths, --strict also fails on references/, and a missing file is an error.
+	@# paths, --strict also fails on references/. Build the paths from the skill
+	@# directories, not a SKILL.md glob, so a missing SKILL.md is an error.
 	@echo "=== SKILL.md token limit ==="
 	@if [ -n "$(SKILL)" ]; then \
 		$(WAZA) tokens check --strict "skills/$(SKILL)/SKILL.md"; \
 	else \
-		$(WAZA) tokens check --strict skills/*/SKILL.md; \
+		set --; for dir in skills/*/; do set -- "$$@" "$${dir}SKILL.md"; done; \
+		$(WAZA) tokens check --strict "$$@"; \
 	fi
 
 .PHONY: compatibility-check
