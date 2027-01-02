@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0](https://github.com/camunda/skills/compare/v1.1.0...v1.2.0) (2027-01-02)
+
+
+### Features
+
+* **camunda-process-test:** add canonical sources and live-test gates ([#164](https://github.com/camunda/skills/issues/164)) ([8396cc3](https://github.com/camunda/skills/commit/8396cc399a83c96984f4fe763a49962873eaedd3)), closes [#54](https://github.com/camunda/skills/issues/54) [#57](https://github.com/camunda/skills/issues/57)
+* **camunda-process-test:** add guidance for testing agentic processes ([#167](https://github.com/camunda/skills/issues/167)) ([0407734](https://github.com/camunda/skills/commit/04077345bfac036d41c81e0c4ced3e2d4a8a2156)), closes [#47](https://github.com/camunda/skills/issues/47) [#48](https://github.com/camunda/skills/issues/48) [#49](https://github.com/camunda/skills/issues/49) [#50](https://github.com/camunda/skills/issues/50)
+* **camunda-process-test:** define test plans and layered evidence ([#114](https://github.com/camunda/skills/issues/114)) ([86d3628](https://github.com/camunda/skills/commit/86d3628dd098ecb84793630a6c727be9b418752b))
+
+
+### Fixes
+
+* **camunda-job-workers:** use current Spring starter property names ([#158](https://github.com/camunda/skills/issues/158)) ([1d25a9c](https://github.com/camunda/skills/commit/1d25a9c939326f42266c77987f3d11e37cce3b83)), closes [#93](https://github.com/camunda/skills/issues/93)
+* **camunda-process-test:** correct AHSP completion and test display names ([#161](https://github.com/camunda/skills/issues/161)) ([b219e86](https://github.com/camunda/skills/commit/b219e8632e179c7bad17f2d61c14a52d0ec8e8e7)), closes [#39](https://github.com/camunda/skills/issues/39)
+* **camunda-process-test:** read coverage from report.json ([#160](https://github.com/camunda/skills/issues/160)) ([8cdd266](https://github.com/camunda/skills/commit/8cdd266b75fddf277315c8cd102735c2b564da25)), closes [#41](https://github.com/camunda/skills/issues/41) [#56](https://github.com/camunda/skills/issues/56)
+* **camunda-process-test:** use camunda.process-test property prefix for connectors ([#159](https://github.com/camunda/skills/issues/159)) ([23f52d2](https://github.com/camunda/skills/commit/23f52d2dbbf68742296ea4b19ef7af6ac952654c)), closes [#92](https://github.com/camunda/skills/issues/92)
+
 ## [1.1.0](https://github.com/camunda/skills/compare/v1.0.0...v1.1.0) (2027-01-01)
 
 
