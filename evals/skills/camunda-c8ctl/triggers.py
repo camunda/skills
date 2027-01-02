@@ -24,6 +24,14 @@ def trigger_eval() -> Task:
                 "full-local-setup",
                 "Set up Camunda locally end to end: the cluster, the modeler, and a first example process running.",
             ),
+            Positive(
+                "full-local-ai-agent-setup",
+                "Set up Camunda locally so I can run the AI Agent example, including the cluster and the required tooling.",
+            ),
+            Positive(
+                "local-llm-only",
+                "My local c8run cluster is already running. Set up Camunda-provided LLM access without creating another cluster.",
+            ),
         ],
         negative=[
             Negative(

@@ -14,23 +14,32 @@ The older **Task variant** (AI Agent connector on a service task paired with an 
 ## Prerequisites
 
 - Camunda 8.8+ cluster (the AI Agent connector ships in 8.8+)
-- c8ctl CLI installed and a profile configured — see **camunda-c8ctl**
-- A provider, exact model identifier, and names of its existing connector secrets,
-  supplied by the user. Store secret values as Camunda cluster secrets, never in
-  the BPMN file. For local c8run, see **camunda-c8ctl** for the secrets bootstrap
-  flow.
+- c8ctl CLI and a configured profile — see **camunda-c8ctl** for local setup
+- For bring-your-own providers, get the provider, exact model, and existing
+  secret names from the user; store values as cluster secrets, never in BPMN.
+  For local Camunda-provided LLM access, see **camunda-c8ctl**.
 
 ## Provider Configuration
 
-Before creating or editing BPMN, confirm the provider, exact model identifier,
-and every required existing connector-secret name. If any are missing, ask the
-user and stop until they are confirmed. Do not choose a default provider or
-model, invent a secret name, or ask for secret values. Inspect the selected
-template for provider-specific model and authentication fields.
+For local c8run, prefer Camunda-provided LLM via **camunda-c8ctl** unless the
+user requests another provider. `c8ctl llm setup` *(c8ctl 4.8.0+)* creates:
+
+- `CAMUNDA_PROVIDED_LLM_API_KEY`
+- `CAMUNDA_PROVIDED_LLM_API_ENDPOINT`
+- `CAMUNDA_PROVIDED_LLM_DEFAULT_MODEL`
+
+Ask the user to complete GitHub sign-in and service terms in the browser; never
+authenticate for them or request the key. Usage is budget-capped; reissuing
+invalidates the previous key. This configures local c8run only. To reuse BPMN on
+SaaS, create the same-named secrets there through its approved secret path;
+never put values in BPMN.
+
+For other providers, confirm the provider, model, and existing secret names
+before editing. Ask for missing information; never choose defaults, invent
+names, or request secret values. Inspect the template fields.
 
 For Camunda SaaS with Camunda-hosted connectors, configure secret values in
-Console. Use the confirmed secret names in BPMN as `{{secrets.NAME}}`
-references.
+Console and reference their names in BPMN as `{{secrets.NAME}}`.
 
 ## Cross-References
 

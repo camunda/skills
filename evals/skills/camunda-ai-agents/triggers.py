@@ -24,6 +24,10 @@ def trigger_eval() -> Task:
                 "unnamed-llm-in-process",
                 "Support tickets should be triaged by an LLM that can look up the customer and search the knowledge base, then either answer or hand off to a human, and we need an audit trail of every step it took.",
             ),
+            Positive(
+                "local-camunda-provided-llm",
+                "I have a local c8run cluster. Help me build a Camunda AI Agent process using Camunda-provided LLM access instead of asking me to wire an OpenAI key or Ollama.",
+            ),
         ],
         negative=[
             Negative(

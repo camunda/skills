@@ -84,12 +84,23 @@ npm install -g @camunda8/cli
 
 ### Full local setup
 
-When a user wants a complete first-run local environment, use `c8ctl setup` *(c8ctl 4.7.0+)*. Its wizard can start c8run, install Desktop Modeler, create the Rocket Launch example, install AI assistant skills and the cluster MCP server, then deploy the example and start an instance.
+When a user wants a local development environment, ask which path they want:
+
+- **Full first-run setup**: `c8ctl setup` *(c8ctl 4.7.0+)*, described below.
+- **LLM access only**: `c8ctl llm setup` *(c8ctl 4.8.0+)* configures Camunda-provided LLM access on an existing local c8run cluster. It does not start a cluster or scaffold, deploy, or start an example. `c8ctl llm setup --dry-run` previews service and secret names without contacting the service or changing the cluster.
+
+When a user wants a complete first-run local environment, use `c8ctl setup`. Its wizard can start c8run, install Desktop Modeler, create an example, install AI assistant skills and the cluster MCP server, then deploy the example and start an instance. The example is AI Agent Chat With Tools, with LLM access configured *(c8ctl 4.8.0+)*; pass `--blueprint rocket-launch` for Rocket Launch. Earlier versions always use Rocket Launch.
 
 - Preview with `c8ctl setup --dry-run --json`; it prints the plan without changes.
 - Non-interactive runs install nothing without `--yes`. Pass `--yes` only after the user approves the previewed defaults. `--no-modeler` skips Desktop Modeler.
 - `--docs-mcp` adds the docs MCP server, which needs a browser sign-in on first use. Ask the user to complete it; never sign in for them.
 - `c8ctl setup --remove` previews removing setup-managed components, including stopping and purging the local cluster. Add `--yes` only with explicit user approval.
+
+For LLM access, ask the user to complete GitHub sign-in and accept browser terms; never do this for them. The key is budget-capped; reissuing it invalidates the previous key. LLM setup creates these local connector secrets:
+
+- `CAMUNDA_PROVIDED_LLM_API_KEY`
+- `CAMUNDA_PROVIDED_LLM_API_ENDPOINT`
+- `CAMUNDA_PROVIDED_LLM_DEFAULT_MODEL`
 
 If Node.js 22.18.0 or later is unavailable, c8ctl cannot run. Use the [Camunda 8 Run install and start guide](https://docs.camunda.io/docs/self-managed/quickstart/developer-quickstart/c8run/install-start/) to download, extract, and start c8run manually. This fallback starts the cluster only; continue with Desktop Modeler and the [manual getting-started steps](https://docs.camunda.io/docs/guides/getting-started-hello-world/#step-1-set-up-camunda-8-locally).
 
