@@ -47,6 +47,8 @@ Always the first instruction.
 
 Input variables here drive every downstream gateway and DMN decision. Pick values that route to the segment under test.
 
+To start at another element, add `"startInstructions": [{ "elementId": "Agent_Judge" }]`. Read [coverage-strategy.md § Segments that start mid-process](coverage-strategy.md#segments-that-start-mid-process) first: injected variables can hide real defects.
+
 ### `COMPLETE_JOB`
 
 Completes a service-task job. Used for any `<bpmn:serviceTask>` without `<zeebe:userTask/>`.
@@ -490,3 +492,28 @@ public class ExpenseApprovalJavaTest {
 The mock auto-completes `Task_SendNotification` instead of requiring `COMPLETE_JOB` in JSON.
 
 Same scope rules apply: do not assert produced data values. The Java surface offers richer assertions; that does not change what is in scope for process tests.
+
+## Agentic integration tests
+
+Tests that call real models are optional and run outside the default lifecycle. Put them behind a gate ([ci.md § Gating Expensive Operations](ci.md#gating-expensive-operations)) and keep a deterministic test for every required guarantee. The assertion order below also applies when the agent is mocked.
+
+**Assert the routing variable before waiting for anything downstream.** If the value is wrong, a wait on a later user task reports only that the task is not active. Assert in this order:
+
+```java
+CamundaAssert.assertThat(instance)
+    .withAssertionTimeout(Duration.ofMinutes(5))   // 8.9+; the slow part: the live agent
+    .hasCompletedElements("AssessClaim")
+    .withAssertionTimeout(Duration.ofSeconds(10))  // already decided, so fail fast
+    .hasVariable("claimDecision", "ESCALATE")
+    .hasActiveElements("ReviewEscalation");
+```
+
+A failed parse then reads `should have a variable 'claimDecision' with value '"ESCALATE"' but was 'null'`. `hasVariable` waits for the expected value, so without the short timeout it fails only after the full agent timeout. On 8.8, which has no `withAssertionTimeout`, call `CamundaAssert.setAssertionTimeout(...)` before each part.
+
+**Size timeouts for the whole chain.** Latency varies between runs, and a tight limit causes flaky "still active" failures.
+
+- The assertion timeout applies to each assertion, not to the test. Before waiting on one agent, allow several minutes if it runs tool rounds. If a single assertion spans several agents, allow for their sum; 8 to 9 minutes is a reasonable start for an assessment agent plus a judge.
+- Set JUnit's `@Timeout` above the sum of the waits in the test. Otherwise JUnit reports only `timed out after …` instead of the failed assertion.
+- Restore the global timeout after a test that changes it. It is static and affects later tests in the same JVM.
+
+**Cover the bad value deterministically.** Mock the agent with prose before the JSON, and with no usable value. For the second case, assert the modeled result: `hasActiveIncidents()` when the gateway has no default flow, or the human review step when it has one. If the instance completes on a business outcome, that is a process defect. See **camunda-ai-agents** for the extraction expression and gateway design.
