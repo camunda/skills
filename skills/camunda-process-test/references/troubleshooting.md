@@ -8,14 +8,15 @@ When agent or connector output is missing or `null`, do not report a connector o
 
 1. **Read the contract.** Check the connector's docs page and its element template (`c8ctl element-template get <id>`) for the field name, the result variable, and the documented behavior on failure. Use **camunda-docs** to find the page.
 2. **Looked for counter-evidence.** An existing passing test that asserts the same field on the same connector type disproves "the connector never returns it".
-3. **Inspected the raw result.** Compare the whole result variable with the mapped one. For an AI agent, `responseText` without `responseJson` means the text could not be parsed.
+3. **Inspected the raw result.** Compare the whole result variable with the mapped one. For an AI agent, check the response settings first: with `data.response.format.type=text`, `responseText` without `responseJson` is normal unless `data.response.format.parseJson=true`. Only with `parseJson=true` does it mean the text could not be parsed.
 4. **Reproduced it** in a minimal segment test with captured input.
 
 Exhaust the usual causes first:
 
 | Cause | Sign |
 |---|---|
-| Prompt or format | `responseText` has prose around the JSON, so `parseJson` omits `responseJson` |
+| Response settings | `format.type=text` without `parseJson=true`: parsing was never requested, so there is no `responseJson` |
+| Prompt or format | With `parseJson=true`, `responseText` has prose around the JSON, so `responseJson` is missing |
 | Wiring gap | No upstream element produces the variable ([producer check](coverage-strategy.md#segments-that-start-mid-process)) |
 | FEEL access | Wrong path or result variable name; a missing field gives `null`, not an error |
 
